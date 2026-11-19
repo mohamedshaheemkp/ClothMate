@@ -49,3 +49,27 @@ class MeasureResponse(BaseModel):
     measurements: list[MeasurementOut]
     warnings: list[str]
     ease_status: str
+
+
+class BoundingBox(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    x_min: float = Field(ge=0, le=MAX_COORD)
+    y_min: float = Field(ge=0, le=MAX_COORD)
+    x_max: float = Field(ge=0, le=MAX_COORD)
+    y_max: float = Field(ge=0, le=MAX_COORD)
+
+
+class PredictLandmarksRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    garment_id: str = Field(pattern=r"^[a-z0-9_]{1,60}$")
+    image_width: float = Field(gt=0, le=MAX_COORD)
+    image_height: float = Field(gt=0, le=MAX_COORD)
+    card: Optional[CardCorners] = None
+    garment_bbox: Optional[BoundingBox] = None
+
+
+class PredictLandmarksResponse(BaseModel):
+    garment_id: str
+    points: dict[str, Point]
+    confidence: float
+    method: str

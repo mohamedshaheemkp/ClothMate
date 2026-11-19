@@ -77,6 +77,22 @@ public class MeasureController {
         }
     }
 
+    @PostMapping("/predict-landmarks")
+    public ResponseEntity<Object> predictLandmarks(@RequestBody Map<String, Object> body) {
+        try {
+            Map<String, Object> result = python.post().uri("/v1/predict-landmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(JSON_MAP);
+            return ResponseEntity.ok(result);
+        } catch (RestClientResponseException ex) {
+            return relay(ex);
+        } catch (RestClientException ex) {
+            return error(HttpStatus.BAD_GATEWAY, "Measurement service is not reachable");
+        }
+    }
+
     @GetMapping("/sessions")
     public List<Map<String, Object>> sessions() {
         return store.recentSessions();

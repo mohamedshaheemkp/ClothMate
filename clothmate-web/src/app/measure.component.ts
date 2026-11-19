@@ -1,6 +1,8 @@
-import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { GarmentGuideComponent } from './garment-guide.component';
+import { CardDetectorService } from './card-detector.service';
 
 interface GarmentInfo {
   id: string;
@@ -55,7 +57,7 @@ const CARD_STEPS: Step[] = [
 @Component({
   selector: 'app-measure',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, GarmentGuideComponent],
   template: `
     <div class="measure-container">
       <h2>ClothMate - Garment Measurement</h2>
@@ -95,11 +97,34 @@ const CARD_STEPS: Step[] = [
           @if (currentStep(); as s) {
             <span class="step-indicator">Step {{ stepIndex() + 1 }} of {{ steps().length }}:</span>
             <span class="step-label">{{ s.label }}</span>
+            @if (isCardStep()) {
+              <button
+                type="button"
+                class="btn-snap"
+                [class.active]="cardSnapMode()"
+                (click)="toggleCardSnap()"
+                title="Click anywhere on the card to auto-snap all 4 corners"
+              >
+                {{ cardSnapMode() ? '🎯 1-Click Card Snap: ON' : '🎯 1-Click Card Snap: OFF' }}
+              </button>
+            }
+            @if (!isCardStep() && garmentId()) {
+              <button
+                type="button"
+                class="btn-ai"
+                (click)="autoDetectPoints()"
+                [disabled]="busy() || predictingLandmarks()"
+                title="Use AI to predict and place all landmark pins automatically"
+              >
+                {{ predictingLandmarks() ? '🤖 Detecting Points...' : '🤖 Auto-Detect Points' }}
+              </button>
+            }
             @if (!s.required) {
               <button class="btn-skip" (click)="skip()">Skip</button>
             }
           } @else {
             <span class="step-indicator">All points placed!</span>
+            <span class="drag-hint">💡 You can drag any pin to adjust its position.</span>
             <button class="btn-calculate" (click)="submit()" [disabled]="busy()">
               {{ busy() ? 'Calculating...' : 'Calculate Measurements' }}
             </button>
@@ -108,8 +133,34 @@ const CARD_STEPS: Step[] = [
         </div>
       }
 
-      <div class="canvas-wrapper" [style.display]="hasImage() ? 'block' : 'none'">
-        <canvas #canvas (click)="onCanvasClick($event)"></canvas>
+      <div class="workspace-grid">
+        <div class="canvas-column">
+          <div class="canvas-wrapper" [style.display]="hasImage() ? 'block' : 'none'">
+            <canvas
+              #canvas
+              (mousedown)="onMouseDown($event)"
+              (mousemove)="onMouseMove($event)"
+              (mouseup)="onMouseUp($event)"
+              (mouseleave)="onMouseUp()"
+            ></canvas>
+          </div>
+          @if (!hasImage()) {
+            <div class="empty-canvas-prompt">
+              <div class="prompt-icon">📷</div>
+              <h3>Upload a Garment Photo</h3>
+              <p>Choose an image above (JPEG or PNG). Place your garment flat with a bank card next to it.</p>
+            </div>
+          }
+        </div>
+
+        <div class="guide-column">
+          <app-garment-guide
+            [stepKey]="currentStep()?.key || null"
+            [stepLabel]="currentStep()?.label || null"
+            [category]="selectedGarment()?.category || 'top'"
+            [garmentDisplayName]="selectedGarment()?.display_name || garmentId()"
+          />
+        </div>
       </div>
 
       @if (result(); as r) {
@@ -199,6 +250,12 @@ const CARD_STEPS: Step[] = [
       flex: 1;
       font-size: 14px;
     }
+    .drag-hint {
+      font-size: 13px;
+      color: #15803d;
+      font-weight: 500;
+      margin-left: 6px;
+    }
     button {
       padding: 6px 14px;
       font-size: 13px;
@@ -229,12 +286,67 @@ const CARD_STEPS: Step[] = [
       border: 1px solid #ffe082;
       color: #8d6e63;
     }
+    .btn-snap {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-weight: 600;
+    }
+    .btn-snap.active {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #166534;
+    }
+    .btn-ai {
+      background: #7c3aed;
+      color: white;
+      font-weight: 600;
+      border: 1px solid #6d28d9;
+    }
+    .btn-ai:hover {
+      background: #6d28d9;
+    }
+    .btn-ai:disabled {
+      background: #c4b5fd;
+      cursor: not-allowed;
+    }
     .canvas-wrapper {
-      margin-top: 12px;
       border: 1px solid #ccc;
       border-radius: 6px;
       overflow: hidden;
       background: #fafafa;
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .empty-canvas-prompt {
+      padding: 48px 24px;
+      text-align: center;
+      background: #fafafa;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      color: #6b7280;
+    }
+    .prompt-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+    .empty-canvas-prompt h3 {
+      margin: 0 0 6px 0;
+      color: #374151;
+    }
+    .empty-canvas-prompt p {
+      margin: 0;
+      font-size: 13px;
     }
     canvas {
       width: 100%;
@@ -285,10 +397,12 @@ const CARD_STEPS: Step[] = [
 })
 export class MeasureComponent {
   private http = inject(HttpClient);
+  private cardDetector = inject(CardDetectorService);
   @ViewChild('canvas', { static: false }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
   garments = signal<GarmentInfo[]>([]);
   garmentId = signal('');
+  selectedGarment = computed(() => this.garments().find((g) => g.id === this.garmentId()) || null);
   steps = signal<Step[]>([]);
   clicks = signal<Record<string, XY>>({});
   stepIndex = signal(0);
@@ -297,8 +411,15 @@ export class MeasureComponent {
   error = signal('');
   result = signal<MeasureResult | null>(null);
 
+  cardSnapMode = signal(true);
+  isCardStep = computed(() => !!this.currentStep()?.key.startsWith('card:'));
+  predictingLandmarks = signal(false);
+
   fit = 'regular';
   private img: HTMLImageElement | null = null;
+  private draggingKey: string | null = null;
+  private dragStartPos: { x: number; y: number } | null = null;
+  private hasDragged = false;
 
   constructor() {
     this.http.get<GarmentInfo[]>('/api/garments').subscribe({
@@ -333,6 +454,50 @@ export class MeasureComponent {
     });
   }
 
+  toggleCardSnap() {
+    this.cardSnapMode.update((v) => !v);
+  }
+
+  autoDetectPoints() {
+    if (!this.img || !this.garmentId()) {
+      return;
+    }
+    this.predictingLandmarks.set(true);
+    this.error.set('');
+
+    const c = this.clicks();
+    const payload = {
+      garment_id: this.garmentId(),
+      image_width: this.img.naturalWidth,
+      image_height: this.img.naturalHeight,
+      card: {
+        top_left: c['card:top_left'] || { x: 0, y: 0 },
+        top_right: c['card:top_right'] || { x: 100, y: 0 },
+        bottom_right: c['card:bottom_right'] || { x: 100, y: 60 },
+        bottom_left: c['card:bottom_left'] || { x: 0, y: 60 },
+      },
+    };
+
+    this.http.post<{ garment_id: string; points: Record<string, XY>; confidence: number }>(
+      '/api/predict-landmarks',
+      payload
+    ).subscribe({
+      next: (res) => {
+        this.predictingLandmarks.set(false);
+        this.clicks.update((existing) => ({
+          ...existing,
+          ...res.points,
+        }));
+        this.stepIndex.set(this.steps().length);
+        this.redraw();
+      },
+      error: () => {
+        this.predictingLandmarks.set(false);
+        this.error.set('Could not auto-detect landmarks. Please place points manually.');
+      },
+    });
+  }
+
   onFile(evt: Event) {
     const file = (evt.target as HTMLInputElement).files?.[0];
     if (!file) {
@@ -349,28 +514,160 @@ export class MeasureComponent {
       this.hasImage.set(true);
       this.result.set(null);
       this.resetClicks();
-      // Allow DOM to update before drawing
-      setTimeout(() => this.redraw(), 50);
+      // Allow DOM to update before drawing & checking auto-scan
+      setTimeout(() => {
+        this.redraw();
+        if (this.canvasRef && this.cardSnapMode()) {
+          const ctx = this.canvasRef.nativeElement.getContext('2d');
+          if (ctx) {
+            const autoCorners = this.cardDetector.autoScanCard(ctx, img.naturalWidth, img.naturalHeight);
+            if (autoCorners) {
+              this.clicks.update((c) => ({
+                ...c,
+                'card:top_left': autoCorners.top_left,
+                'card:top_right': autoCorners.top_right,
+                'card:bottom_right': autoCorners.bottom_right,
+                'card:bottom_left': autoCorners.bottom_left,
+              }));
+              this.stepIndex.set(4);
+              this.redraw();
+            }
+          }
+        }
+      }, 50);
     };
     img.src = URL.createObjectURL(file);
   }
 
-  onCanvasClick(evt: MouseEvent) {
-    const step = this.currentStep();
-    if (!step || !this.img || !this.canvasRef) {
-      return;
+  private getMouseImagePos(evt: MouseEvent): { imgX: number; imgY: number } | null {
+    if (!this.img || !this.canvasRef) {
+      return null;
     }
     const canvas = this.canvasRef.nativeElement;
     const rect = canvas.getBoundingClientRect();
-    // Transform screen click back into original image pixel coordinates
     const scaleX = this.img.naturalWidth / rect.width;
     const scaleY = this.img.naturalHeight / rect.height;
-    const x = Math.round((evt.clientX - rect.left) * scaleX);
-    const y = Math.round((evt.clientY - rect.top) * scaleY);
+    const imgX = Math.round((evt.clientX - rect.left) * scaleX);
+    const imgY = Math.round((evt.clientY - rect.top) * scaleY);
+    return { imgX, imgY };
+  }
 
-    this.clicks.update((c) => ({ ...c, [step.key]: { x, y } }));
-    this.stepIndex.update((i) => i + 1);
-    this.redraw();
+  private findNearbyPoint(imgX: number, imgY: number): string | null {
+    if (!this.img || !this.canvasRef) {
+      return null;
+    }
+    const canvas = this.canvasRef.nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = this.img.naturalWidth / rect.width;
+    // 16px radius in screen pixels converted to image pixel scale
+    const hitRadius = 16 * scaleX;
+
+    for (const [key, p] of Object.entries(this.clicks())) {
+      const dist = Math.hypot(p.x - imgX, p.y - imgY);
+      if (dist <= hitRadius) {
+        return key;
+      }
+    }
+    return null;
+  }
+
+  onMouseDown(evt: MouseEvent) {
+    const pos = this.getMouseImagePos(evt);
+    if (!pos) {
+      return;
+    }
+    const nearby = this.findNearbyPoint(pos.imgX, pos.imgY);
+    if (nearby) {
+      this.draggingKey = nearby;
+      this.dragStartPos = { x: pos.imgX, y: pos.imgY };
+      this.hasDragged = false;
+    } else {
+      this.draggingKey = null;
+      this.dragStartPos = { x: pos.imgX, y: pos.imgY };
+      this.hasDragged = false;
+    }
+  }
+
+  onMouseMove(evt: MouseEvent) {
+    const pos = this.getMouseImagePos(evt);
+    if (!pos || !this.canvasRef) {
+      return;
+    }
+    const canvas = this.canvasRef.nativeElement;
+
+    if (this.draggingKey) {
+      const dist = this.dragStartPos
+        ? Math.hypot(pos.imgX - this.dragStartPos.x, pos.imgY - this.dragStartPos.y)
+        : 0;
+      if (dist > 3) {
+        this.hasDragged = true;
+      }
+      this.clicks.update((c) => ({ ...c, [this.draggingKey!]: { x: pos.imgX, y: pos.imgY } }));
+      canvas.style.cursor = 'grabbing';
+      this.redraw();
+    } else {
+      const nearby = this.findNearbyPoint(pos.imgX, pos.imgY);
+      if (nearby) {
+        canvas.style.cursor = 'grab';
+      } else {
+        canvas.style.cursor = this.currentStep() ? 'crosshair' : 'default';
+      }
+    }
+  }
+
+  onMouseUp(evt?: MouseEvent) {
+    if (this.draggingKey) {
+      this.draggingKey = null;
+      this.dragStartPos = null;
+      this.hasDragged = false;
+      if (this.canvasRef) {
+        this.canvasRef.nativeElement.style.cursor = 'grab';
+      }
+      this.redraw();
+      return;
+    }
+
+    if (!this.hasDragged && this.dragStartPos && evt) {
+      const step = this.currentStep();
+      if (step) {
+        const pos = this.getMouseImagePos(evt);
+        if (pos) {
+          // If in Card Snap mode and on card steps, attempt 1-Click Card Snap
+          if (step.key.startsWith('card:') && this.cardSnapMode() && this.canvasRef) {
+            const ctx = this.canvasRef.nativeElement.getContext('2d');
+            if (ctx && this.img) {
+              const corners = this.cardDetector.snapCardAt(
+                ctx,
+                pos.imgX,
+                pos.imgY,
+                this.img.naturalWidth,
+                this.img.naturalHeight
+              );
+              if (corners) {
+                this.clicks.update((c) => ({
+                  ...c,
+                  'card:top_left': corners.top_left,
+                  'card:top_right': corners.top_right,
+                  'card:bottom_right': corners.bottom_right,
+                  'card:bottom_left': corners.bottom_left,
+                }));
+                // Advance past all 4 card steps directly to garment landmarks!
+                this.stepIndex.set(4);
+                this.redraw();
+                return;
+              }
+            }
+          }
+
+          // Fallback / standard single-point click
+          this.clicks.update((c) => ({ ...c, [step.key]: { x: pos.imgX, y: pos.imgY } }));
+          this.stepIndex.update((i) => i + 1);
+          this.redraw();
+        }
+      }
+    }
+    this.dragStartPos = null;
+    this.hasDragged = false;
   }
 
   skip() {
@@ -450,6 +747,19 @@ export class MeasureComponent {
 
     for (const [key, p] of Object.entries(this.clicks())) {
       const isCard = key.startsWith('card:');
+      const isBeingDragged = key === this.draggingKey;
+
+      // Draw highlighted golden halo ring when being dragged
+      if (isBeingDragged) {
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = Math.max(3, Math.round(r / 2));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 1.8, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.strokeStyle = isCard ? '#e53935' : '#1e88e5';
       ctx.fillStyle = ctx.strokeStyle;
 

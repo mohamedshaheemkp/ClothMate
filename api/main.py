@@ -16,7 +16,14 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from api.schemas import MeasureRequest, MeasureResponse
+from api.schemas import (
+    MeasureRequest,
+    MeasureResponse,
+    Point,
+    PredictLandmarksRequest,
+    PredictLandmarksResponse,
+)
+from core.landmarks import predict_landmarks
 from core.mapping import measure_garment
 from core.specs import load_all_specs
 
@@ -103,3 +110,41 @@ def measure(req: MeasureRequest):
     result["method"] = "homography"
     log.info("measured garment=%s role=%s", req.garment_id, req.user_role)
     return result
+
+
+@app.post("/v1/predict-landmarks", response_model=PredictLandmarksResponse,
+          dependencies=[Depends(require_api_key)])
+def predict_points(req: PredictLandmarksRequest):
+    spec = SPECS.get(req.garment_id)
+    if spec is None:
+        raise HTTPException(status_code=404, detail="Unknown garment")
+
+    card_corners = None
+    if req.card:
+        c = req.card
+        card_corners = [(p.x, p.y) for p in (c.top_left, c.top_right, c.bottom_right, c.bottom_left)]
+
+    bbox = None
+    if req.garment_bbox:
+        bbox = {
+            "x_min": req.garment_bbox.x_min,
+            "y_min": req.garment_bbox.y_min,
+            "x_max": req.garment_bbox.x_max,
+            "y_max": req.garment_bbox.y_max,
+        }
+
+    predicted = predict_landmarks(
+        spec,
+        image_width=req.image_width,
+        image_height=req.image_height,
+        card_corners=card_corners,
+        garment_bbox=bbox,
+    )
+
+    out_points = {name: Point(x=xy[0], y=xy[1]) for name, xy in predicted.items()}
+    return PredictLandmarksResponse(
+        garment_id=req.garment_id,
+        points=out_points,
+        confidence=0.88,
+        method="geometric_prior",
+    )

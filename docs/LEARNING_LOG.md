@@ -7,6 +7,16 @@ Format: concept — one-line plain explanation — where it is in the code
 - Ground Truth Validation — testing software measurements against a physical tape measure before training ML models — testing/accuracy
 - Keypoint Detection — ML task predicting exact coordinates of landmark points (shoulders, collar, hem) — future CV pipeline
 - TestBed — Angular testing utility that creates an isolated mock browser environment to instantiate components without a real browser — clothmate-web/src/app/app.spec.ts
+- `toBeTruthy()` on `querySelector` results — a missing DOM element returns null, so the assertion fails; verifies element actually rendered — clothmate-web/src/app/app.spec.ts
+- `git grep` before deleting — search tracked files for symbol/file references first before deleting code — shell
+- `ng build` vs `ng test` — tests only compile what specs import; build compiles whole application with full production checks — clothmate-web
+- `git rm` — removes files from filesystem and stages the deletion in one command — shell
+- Hand-calculated expected values — using reference pixel density (e.g. 20 px/cm) to calculate exact expected outputs before testing the full stack — verification
+- Dynamic SVG Blueprint — interactive vector diagram that syncs with measurement step state to visually show users exact landmark locations — clothmate-web/src/app/garment-guide.component.ts
+- Homography Vanishing Line Singularity — when reference points are too small or clicked with perspective taper, the projective denominator approaches zero far from the target, causing measurements to explode — core/homography.py
+- Canvas Hit-Testing & Drag-and-Drop — using Euclidean distance math on mouse events to detect clicks on existing pins and dynamically reposition landmarks — clothmate-web/src/app/measure.component.ts
+- Orientation-Invariant Card Snapper — localized ROI contrast extraction that identifies card bounds and automatically maps the 8.56 cm long edge regardless of horizontal or vertical card placement — clothmate-web/src/app/card-detector.service.ts
+- Geometric Landmark Priors — anatomical keypoint prediction pipeline estimating coordinates across garment categories, serving as an architectural bridge for future deep learning models — core/landmarks.py
 
 ## Questions I should be able to answer
 1. Why does the bank card give scale? What goes wrong if the card is tilted?

@@ -1,0 +1,405 @@
+import { Component, computed, input } from '@angular/core';
+
+interface LandmarkPoint {
+  key: string;
+  name: string;
+  x: number;
+  y: number;
+  instruction: string;
+}
+
+@Component({
+  selector: 'app-garment-guide',
+  template: `
+    <div class="guide-container">
+      <div class="guide-header">
+        <span class="guide-badge">📐 Visual Landmark Blueprint</span>
+        <span class="garment-name">{{ garmentDisplayName() || 'Garment Guide' }}</span>
+      </div>
+
+      <!-- Reference Card Guide (Active during the 4 card steps) -->
+      @if (isCardStep()) {
+        <div class="blueprint-card">
+          <div class="card-instruction">
+            <span class="badge-step">CALIBRATION TARGET</span>
+            <h4>ISO Bank Card (8.56 cm × 5.40 cm)</h4>
+            <p class="highlight-note">⚠️ <b>Important:</b> Place the card flat. The <b>long edge (8.56 cm)</b> must be horizontal (top edge).</p>
+          </div>
+
+          <svg viewBox="0 0 320 210" class="guide-svg">
+            <!-- Card Body -->
+            <rect x="30" y="35" width="260" height="150" rx="10" class="card-rect" />
+            <rect x="50" y="65" width="45" height="35" rx="4" class="card-chip" />
+            
+            <!-- Dimension indicators -->
+            <line x1="30" y1="20" x2="290" y2="20" class="dimension-line" />
+            <text x="160" y="16" text-anchor="middle" class="dimension-text">8.56 cm (LONG EDGE = TOP)</text>
+            
+            <line x1="305" y1="35" x2="305" y2="185" class="dimension-line" />
+            <text x="312" y="115" text-anchor="start" class="dimension-text">5.4 cm</text>
+
+            <!-- Card Corners -->
+            <!-- 1. Top Left -->
+            <g [class.active-target]="activeKey() === 'card:top_left'">
+              <circle cx="30" cy="35" r="9" class="corner-dot" />
+              <text x="30" y="39" class="corner-num">1</text>
+              <text x="35" y="55" class="corner-label">Top-Left</text>
+            </g>
+
+            <!-- 2. Top Right -->
+            <g [class.active-target]="activeKey() === 'card:top_right'">
+              <circle cx="290" cy="35" r="9" class="corner-dot" />
+              <text x="290" y="39" class="corner-num">2</text>
+              <text x="250" y="55" class="corner-label">Top-Right</text>
+            </g>
+
+            <!-- 3. Bottom Right -->
+            <g [class.active-target]="activeKey() === 'card:bottom_right'">
+              <circle cx="290" cy="185" r="9" class="corner-dot" />
+              <text x="290" y="189" class="corner-num">3</text>
+              <text x="235" y="178" class="corner-label">Bottom-Right</text>
+            </g>
+
+            <!-- 4. Bottom Left -->
+            <g [class.active-target]="activeKey() === 'card:bottom_left'">
+              <circle cx="30" cy="185" r="9" class="corner-dot" />
+              <text x="30" y="189" class="corner-num">4</text>
+              <text x="40" y="178" class="corner-label">Bottom-Left</text>
+            </g>
+          </svg>
+        </div>
+      } @else {
+        <!-- Garment Landmark Guide -->
+        <div class="blueprint-card">
+          <div class="current-callout">
+            <span class="active-badge">CURRENT POINT</span>
+            <h4>{{ currentPointInfo()?.name || activeKey() }}</h4>
+            <p>{{ currentPointInfo()?.instruction || stepLabel() }}</p>
+          </div>
+
+          <svg viewBox="0 0 320 360" class="guide-svg">
+            @if (isBottomCategory()) {
+              <!-- Trousers / Pants / Shorts Schematic Outline -->
+              <path
+                d="M 90 40 L 230 40 L 245 130 L 225 320 L 175 320 L 160 160 L 145 320 L 95 320 L 75 130 Z"
+                class="garment-silhouette"
+              />
+              <line x1="90" y1="52" x2="230" y2="52" class="seam-line" /> <!-- Waistband seam -->
+              <line x1="75" y1="130" x2="245" y2="130" class="guide-dashed" /> <!-- Hip / Seat line -->
+              <line x1="88" y1="235" x2="152" y2="235" class="guide-dashed" /> <!-- Knee line -->
+            } @else if (isDressCategory()) {
+              <!-- Dress Schematic Outline -->
+              <path
+                d="M 120 40 C 135 60 185 60 200 40 L 245 75 L 215 130 L 205 180 L 270 330 L 50 330 L 115 180 L 105 130 L 75 75 Z"
+                class="garment-silhouette"
+              />
+              <path d="M 120 40 C 140 65 180 65 200 40" class="seam-line" />
+              <line x1="105" y1="130" x2="215" y2="130" class="guide-dashed" /> <!-- Bust line -->
+              <line x1="115" y1="180" x2="205" y2="180" class="guide-dashed" /> <!-- Waist line -->
+            } @else {
+              <!-- Tops / Shirt / T-Shirt / Kurta Silhouette -->
+              <path
+                d="M 120 45 C 135 60 185 60 200 45 L 260 85 L 230 140 L 205 130 L 210 320 L 110 320 L 115 130 L 90 140 L 60 85 Z"
+                class="garment-silhouette"
+              />
+              <path d="M 120 45 C 135 65 185 65 200 45" class="seam-line" /> <!-- Collar -->
+              <line x1="120" y1="45" x2="60" y2="85" class="seam-line" /> <!-- Left Shoulder Seam -->
+              <line x1="200" y1="45" x2="260" y2="85" class="seam-line" /> <!-- Right Shoulder Seam -->
+              <line x1="90" y1="140" x2="230" y2="140" class="guide-dashed" /> <!-- Chest line -->
+              <line x1="112" y1="220" x2="208" y2="220" class="guide-dashed" /> <!-- Waist line -->
+            }
+
+            <!-- Render All Landmark Pins for this garment -->
+            @for (pt of currentLandmarks(); track pt.key) {
+              <g
+                class="landmark-pin"
+                [class.active-target]="activeKey() === pt.key"
+                [attr.transform]="'translate(' + pt.x + ',' + pt.y + ')'"
+              >
+                <!-- Pulse circle only on active -->
+                @if (activeKey() === pt.key) {
+                  <circle cx="0" cy="0" r="16" class="pulse-ring" />
+                  <circle cx="0" cy="0" r="24" class="pulse-ring outer" />
+                }
+                <circle cx="0" cy="0" r="7" class="pin-dot" />
+                <circle cx="0" cy="0" r="3" class="pin-inner" />
+                
+                <!-- Label for landmark -->
+                <text
+                  x="11"
+                  y="4"
+                  class="pin-text"
+                  [class.text-active]="activeKey() === pt.key"
+                >
+                  {{ pt.name }}
+                </text>
+              </g>
+            }
+          </svg>
+        </div>
+      }
+    </div>
+  `,
+  styles: [`
+    :host {
+      display: block;
+    }
+    .guide-container {
+      background: #ffffff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .guide-header {
+      background: #f8f9fa;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e9ecef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .guide-badge {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #1976d2;
+      letter-spacing: 0.5px;
+    }
+    .garment-name {
+      font-size: 13px;
+      color: #495057;
+      font-weight: 600;
+    }
+    .blueprint-card {
+      padding: 14px;
+    }
+    .card-instruction, .current-callout {
+      background: #f0f7ff;
+      border-left: 4px solid #0066cc;
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    .badge-step, .active-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0066cc;
+      text-transform: uppercase;
+    }
+    h4 {
+      margin: 4px 0 6px 0;
+      font-size: 15px;
+      color: #1a1a1a;
+    }
+    p {
+      margin: 0;
+      font-size: 13px;
+      color: #444;
+      line-height: 1.4;
+    }
+    .highlight-note {
+      color: #c0392b;
+      margin-top: 6px;
+    }
+    .guide-svg {
+      width: 100%;
+      max-height: 380px;
+      display: block;
+      margin: 0 auto;
+      background: #fdfdfd;
+      border-radius: 6px;
+      border: 1px solid #f1f3f5;
+    }
+
+    /* Card SVG Styles */
+    .card-rect {
+      fill: #1e3a8a;
+      stroke: #0f172a;
+      stroke-width: 2;
+    }
+    .card-chip {
+      fill: #fbbf24;
+      stroke: #d97706;
+      stroke-width: 1.5;
+    }
+    .dimension-line {
+      stroke: #ef4444;
+      stroke-width: 1.5;
+      stroke-dasharray: 4 2;
+    }
+    .dimension-text {
+      fill: #dc2626;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .corner-dot {
+      fill: #ffffff;
+      stroke: #ef4444;
+      stroke-width: 3;
+    }
+    .corner-num {
+      fill: #ef4444;
+      font-size: 10px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .corner-label {
+      fill: #1e293b;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Garment Silhouette */
+    .garment-silhouette {
+      fill: #e0f2fe;
+      stroke: #0284c7;
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+    }
+    .seam-line {
+      stroke: #0369a1;
+      stroke-width: 1.8;
+      stroke-dasharray: 3 2;
+    }
+    .guide-dashed {
+      stroke: #94a3b8;
+      stroke-width: 1.2;
+      stroke-dasharray: 4 4;
+    }
+
+    /* Landmark Pins */
+    .pin-dot {
+      fill: #0284c7;
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+    .pin-inner {
+      fill: #ffffff;
+    }
+    .pin-text {
+      font-size: 11px;
+      font-weight: 600;
+      fill: #334155;
+    }
+    .text-active {
+      font-weight: 800;
+      fill: #15803d;
+      font-size: 12px;
+    }
+
+    /* Active Target Animation */
+    .active-target .pin-dot {
+      fill: #16a34a;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+    }
+    .active-target .corner-dot {
+      fill: #22c55e;
+      stroke: #15803d;
+      stroke-width: 3;
+    }
+    .active-target .corner-num {
+      fill: #ffffff;
+    }
+    .pulse-ring {
+      fill: none;
+      stroke: #22c55e;
+      stroke-width: 2;
+      animation: pulse 1.5s infinite ease-out;
+    }
+    .pulse-ring.outer {
+      animation: pulse 1.5s infinite ease-out 0.4s;
+    }
+    @keyframes pulse {
+      0% {
+        r: 8px;
+        opacity: 0.9;
+      }
+      100% {
+        r: 26px;
+        opacity: 0;
+      }
+    }
+  `]
+})
+export class GarmentGuideComponent {
+  stepKey = input<string | null>(null);
+  stepLabel = input<string | null>(null);
+  category = input<string | null>('top');
+  garmentDisplayName = input<string | null>(null);
+
+  isCardStep = computed(() => {
+    const k = this.stepKey();
+    return !!k && k.startsWith('card:');
+  });
+
+  activeKey = computed(() => this.stepKey() || '');
+
+  isBottomCategory = computed(() => {
+    const cat = (this.category() || '').toLowerCase();
+    return cat === 'bottom' || cat.includes('trouser') || cat.includes('pant') || cat.includes('skirt') || cat.includes('shorts') || cat.includes('legging');
+  });
+
+  isDressCategory = computed(() => {
+    const cat = (this.category() || '').toLowerCase();
+    return cat.includes('dress');
+  });
+
+  // Anatomical landmark coordinates for TOPS
+  private topLandmarks: LandmarkPoint[] = [
+    { key: 'neck_shoulder', name: 'Neck / Shoulder', x: 120, y: 45, instruction: 'Highest point of shoulder seam next to collar' },
+    { key: 'shoulder_left', name: 'Left Shoulder', x: 60, y: 85, instruction: 'Where outer shoulder seam meets the left sleeve' },
+    { key: 'shoulder_right', name: 'Right Shoulder', x: 260, y: 85, instruction: 'Where outer shoulder seam meets the right sleeve' },
+    { key: 'chest_left', name: 'Left Armpit', x: 90, y: 140, instruction: 'Left armpit: where sleeve seam joins side seam' },
+    { key: 'chest_right', name: 'Right Armpit', x: 230, y: 140, instruction: 'Right armpit: where sleeve seam joins side seam' },
+    { key: 'waist_left', name: 'Left Waist', x: 112, y: 220, instruction: 'Left side seam at narrowest waist level' },
+    { key: 'waist_right', name: 'Right Waist', x: 208, y: 220, instruction: 'Right side seam at same waist height' },
+    { key: 'hem_left', name: 'Left Hem Corner', x: 110, y: 320, instruction: 'Bottom left corner of the hem' },
+    { key: 'hem_center', name: 'Center Hem', x: 160, y: 320, instruction: 'Bottom hem directly below neck_shoulder' },
+    { key: 'hem_right', name: 'Right Hem Corner', x: 210, y: 320, instruction: 'Bottom right corner of the hem' },
+    { key: 'sleeve_end', name: 'Left Sleeve Cuff', x: 230, y: 140, instruction: 'Outer edge of the sleeve cuff' },
+  ];
+
+  // Anatomical landmark coordinates for BOTTOMS
+  private bottomLandmarks: LandmarkPoint[] = [
+    { key: 'waist_left', name: 'Left Waistband', x: 90, y: 40, instruction: 'Left end of the waistband top edge' },
+    { key: 'waistband_center', name: 'Center Waistband', x: 160, y: 40, instruction: 'Front center of waistband top edge' },
+    { key: 'waist_right', name: 'Right Waistband', x: 230, y: 40, instruction: 'Right end of the waistband top edge' },
+    { key: 'crotch', name: 'Crotch Fork', x: 160, y: 160, instruction: 'Crotch junction: where inner leg seams cross' },
+    { key: 'hip_left', name: 'Left Hip / Seat', x: 75, y: 130, instruction: 'Left outer side seam at crotch level' },
+    { key: 'hip_right', name: 'Right Hip / Seat', x: 245, y: 130, instruction: 'Right outer side seam at crotch level' },
+    { key: 'thigh_outer', name: 'Left Thigh Outer', x: 80, y: 180, instruction: 'Left outer seam ~2.5 cm below crotch' },
+    { key: 'thigh_inner', name: 'Left Thigh Inner', x: 155, y: 180, instruction: 'Left inner seam at same height as thigh outer' },
+    { key: 'knee_outer', name: 'Left Knee Outer', x: 88, y: 235, instruction: 'Left outer seam at knee level' },
+    { key: 'knee_inner', name: 'Left Knee Inner', x: 152, y: 235, instruction: 'Left inner seam at knee level' },
+    { key: 'hem_outer', name: 'Left Hem Outer', x: 95, y: 320, instruction: 'Left bottom hem outer corner' },
+    { key: 'hem_inner', name: 'Left Hem Inner', x: 145, y: 320, instruction: 'Left bottom hem inner corner' },
+  ];
+
+  // Landmarks for DRESSES
+  private dressLandmarks: LandmarkPoint[] = [
+    { key: 'neck_shoulder', name: 'Neck / Shoulder', x: 120, y: 40, instruction: 'Highest point of shoulder seam next to neckline' },
+    { key: 'shoulder_left', name: 'Left Shoulder', x: 75, y: 75, instruction: 'Left outer shoulder seam' },
+    { key: 'shoulder_right', name: 'Right Shoulder', x: 245, y: 75, instruction: 'Right outer shoulder seam' },
+    { key: 'bust_left', name: 'Left Bust / Armpit', x: 105, y: 130, instruction: 'Side seam at bust line' },
+    { key: 'bust_right', name: 'Right Bust / Armpit', x: 215, y: 130, instruction: 'Right side seam at bust line' },
+    { key: 'waist_left', name: 'Left Waist', x: 115, y: 180, instruction: 'Narrowest waist point' },
+    { key: 'waist_right', name: 'Right Waist', x: 205, y: 180, instruction: 'Right side seam at waist' },
+    { key: 'hem_left', name: 'Left Hem Corner', x: 50, y: 330, instruction: 'Bottom left flare corner' },
+    { key: 'hem_center', name: 'Center Hem', x: 160, y: 330, instruction: 'Bottom center hem' },
+    { key: 'hem_right', name: 'Right Hem Corner', x: 270, y: 330, instruction: 'Bottom right flare corner' },
+  ];
+
+  currentLandmarks = computed(() => {
+    if (this.isBottomCategory()) return this.bottomLandmarks;
+    if (this.isDressCategory()) return this.dressLandmarks;
+    return this.topLandmarks;
+  });
+
+  currentPointInfo = computed(() => {
+    const k = this.activeKey();
+    return this.currentLandmarks().find(p => p.key === k) || null;
+  });
+}
