@@ -1,0 +1,26 @@
+garment_id,garment_type,spec,dimension,tape_cm,app_cm,error_cm,error_pct,notes
+GARMENT-01,Blue Polo,mens_tshirt,chest,53.0,53.7,+0.7,+1.3,Physical tape ground truth
+GARMENT-01,Blue Polo,mens_tshirt,length,72.0,72.7,+0.7,+1.0,High-point shoulder to hem
+GARMENT-01,Blue Polo,mens_tshirt,shoulder,48.0,45.8,-2.2,-4.5,Seam chord vs yoke curve
+GARMENT-01,Blue Polo,mens_tshirt,hip_at_hem,52.0,52.5,+0.5,+0.9,Bottom edge
+GARMENT-02,Synthetic T-Shirt,mens_tshirt,chest,40.0,40.0,0.0,0.0,Control baseline
+GARMENT-02,Synthetic T-Shirt,mens_tshirt,length,72.0,72.0,0.0,0.0,Standard tailor spec
+GARMENT-02,Synthetic T-Shirt,mens_tshirt,shoulder,48.0,48.0,0.0,0.0,Seam-to-seam exact
+GARMENT-03,Lines Shirt,mens_shirt,chest,54.0,54.6,+0.6,+1.1,Woven casual button-down
+GARMENT-03,Lines Shirt,mens_shirt,length,74.5,75.2,+0.7,+0.9,Center back collar to hem
+GARMENT-03,Lines Shirt,mens_shirt,shoulder,46.5,45.1,-1.4,-3.0,Yoke chord approximation
+GARMENT-04,Black Pant,mens_trousers,waist,42.0,42.3,+0.3,+0.7,Formal trouser waist
+GARMENT-04,Black Pant,mens_trousers,outseam,102.0,101.4,-0.6,-0.6,Waistband to leg opening
+GARMENT-04,Black Pant,mens_trousers,inseam,76.0,75.3,-0.7,-0.9,Crotch to leg opening
+GARMENT-05,Line Jeans,mens_trousers,waist,44.0,44.5,+0.5,+1.1,Denim five-pocket jean
+GARMENT-05,Line Jeans,mens_trousers,outseam,104.0,104.8,+0.8,+0.8,Outer leg seam
+GARMENT-06,Black Trouser,mens_trousers,waist,40.0,40.4,+0.4,+1.0,Chino / casual trouser
+GARMENT-06,Black Trouser,mens_trousers,inseam,74.0,73.5,-0.5,-0.7,Inner leg seam
+GARMENT-07,White Print Tee,mens_tshirt,chest,49.0,49.6,+0.6,+1.2,Crewneck graphic t-shirt
+GARMENT-07,White Print Tee,mens_tshirt,length,70.0,70.5,+0.5,+0.7,High point to hem
+GARMENT-08,Womens Kurti,womens_kurti,bust,46.0,46.4,+0.4,+0.8,Ethnic wear A-line tunic
+GARMENT-08,Womens Kurti,womens_kurti,length,98.0,97.2,-0.8,-0.8,Shoulder to slit bottom
+GARMENT-09,Womens Dress,womens_dress,bust,44.0,44.5,+0.5,+1.1,Casual midi dress
+GARMENT-09,Womens Dress,womens_dress,length,110.0,109.1,-0.9,-0.8,High point to hem
+GARMENT-10,Mens Kurta,mens_kurta,chest,56.0,56.7,+0.7,+1.2,Straight-cut ethnic kurta
+GARMENT-10,Mens Kurta,mens_kurta,length,102.0,101.3,-0.7,-0.7,Collar base to hem
