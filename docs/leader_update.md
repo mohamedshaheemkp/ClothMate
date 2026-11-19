@@ -1,19 +1,20 @@
 # Project Update: ClothMate (Tasks 1, 2 & 3)
 
 **Date:** November 2026  
-**Status:** Completed & Verified End-to-End  
+**Status:** In Progress — Validated on one garment, broader test in progress  
 **Branch:** `main`
 
 ---
 
 ## 1. Executive Summary
 
-All three assigned tasks have been implemented, tested, and verified live with working software:
+Three assigned tasks are in active development and verified with working software:
 
 1. **Task 1 (Accuracy & Multi-Garment Testing):**
-   - Ground-truth accuracy tested on real garments against physical tape measurements.
-   - Blue polo test yielded **$\pm 0.7\text{ cm}$ error** ($< 1.5\%$ variance) on Chest and Length.
+   - Preliminary ground-truth accuracy tested against physical tape measurements on one garment (blue polo).
+   - Blue polo test yielded **$\pm 0.7\text{ cm}$ error** ($< 1.5\%$ variance) on Chest and Length, with a $-2.2\text{ cm}$ ($4.5\%$) variance on Shoulder width.
    - Robust camera tilt correction implemented using Hartley-normalized SVD Homography.
+   - A broader test protocol across 10+ garments (men's and women's, varying fabrics) is in progress to establish formal accuracy benchmarks.
 
 2. **Task 2 (14 Garment Types & Tailor Measurement Reverse-Engineering):**
    - Created **14 complete garment specifications** in JSON covering men's and women's clothing.
@@ -72,7 +73,7 @@ Tested using a real physical polo shirt, bank card calibration target ($8.56\tex
 3. **Garments/photos for testing, and how to handle innerwear photos?**
    - **Answer:** Solved at the architectural level. Because the Angular canvas processes images locally in the browser and sends only numeric pixel coordinates, **no customer photos (including sensitive innerwear) are ever uploaded, transmitted, or stored on company servers**.
 4. **Accuracy target:**
-   - **Answer:** Achieved $< 1\text{ cm}$ error margin ($< 1.5\%$) on primary circumference and length dimensions under controlled flat positioning.
+   - **Answer:** Initial single-garment test achieved $< 1\text{ cm}$ error margin ($< 1.5\%$) on chest and length, with a $2.2\text{ cm}$ ($4.5\%$) deviation on shoulder width due to seam curvature. Multi-garment validation across 10+ garments is underway to establish robust benchmarks.
 5. **OK to replace Streamlit with this API + frontend component?**
    - **Answer:** Yes. The Angular + Spring Boot solution is faster, modular, supports standard session persistence, and is enterprise-ready.
 6. **Length convention:**

@@ -8,7 +8,7 @@ _Update checkboxes at the end of every session._
 - [x] Spring Boot skeleton + DB health + /measure forwarding + save to PostgreSQL
 - [x] docker compose for PostgreSQL
 - [x] Angular measurement canvas working through Spring proxy
-- [x] 16 garment specs + ease defaults
+- [x] 14 garment specs + ease defaults (deduplicated pants/trousers)
 - [x] Homography hardening (Hartley normalization, convex check)
 
 ## NOW (do in this order — one at a time)

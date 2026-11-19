@@ -3,8 +3,8 @@ import tkinter as tk
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageTk
-from core.mapping import check_card_corners, measure_garment
-from core.specs import load_spec
+from core.mapping import REFERENCE_OBJECTS, check_reference_corners, measure_garment
+from core.specs import load_all_specs
 
 MAX_W, MAX_H = 1100, 750  # largest size the photo is shown at on screen
 
@@ -48,6 +48,10 @@ def save_debug_image(photo_path, spec, steps, clicks, rows, out_path):
     flat = {row["name"]: row["flat_cm"] for row in rows}
 
     for m in spec["measurements"]:
+        if m["name"] not in flat:
+            continue
+        if m["from"] not in points or m["to"] not in points:
+            continue
         a, b = points[m["from"]], points[m["to"]]
         draw.line([a, b], fill=(255, 200, 0), width=max(size // 2, 2))
         middle = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
@@ -118,11 +122,18 @@ def main():
     parser.add_argument("photo")
     parser.add_argument("spec")
     parser.add_argument("--fit", default="regular", choices=["slim", "regular", "loose"])
-    parser.add_argument("--method", default="homography", choices=["homography", "scale"])
+    parser.add_argument("--reference", default="card", choices=list(REFERENCE_OBJECTS.keys()))
     args = parser.parse_args()
 
+    spec_arg = Path(args.spec)
+    specs_dir = spec_arg.parent if spec_arg.is_file() else Path("specs")
+    specs, ease_table = load_all_specs(specs_dir)
+    spec_id = spec_arg.stem if spec_arg.is_file() else args.spec
+    if spec_id not in specs:
+        print(f"Unknown spec: {spec_id}. Available: {list(specs.keys())}")
+        return
+    spec = specs[spec_id]
 
-    spec = load_spec(args.spec)
     steps = build_steps(spec)
     clicks = collect_clicks(args.photo, steps)
     if len(clicks) < len(steps):
@@ -131,9 +142,11 @@ def main():
 
     card_corners, points = split_clicks(steps, clicks)
     try:
-        ratio = check_card_corners(card_corners)
-        print(f"Card shape check: long/short ratio {ratio:.2f} (a real card is 1.59)")
-        rows = measure_garment(spec, card_corners, points, fit=args.fit, method=args.method)
+        ref_w, ref_h = REFERENCE_OBJECTS[args.reference]
+        check_reference_corners(card_corners, ref_w, ref_h)
+        result = measure_garment(spec, ease_table, card_corners, points,
+                                 fit=args.fit, reference=args.reference)
+        rows = result["measurements"]
     except ValueError as err:
         print(f"Cannot measure: {err}")
         return

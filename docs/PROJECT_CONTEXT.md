@@ -38,7 +38,7 @@ Angular (clothmate-web) -> Spring Boot :8080 -> Python FastAPI :8000
 4. Garment -> tailor/body measurement via ease defaults (`specs/ease_defaults.json`).
 
 ## Specs
-16 garment specs (incl. mens_tshirt, womens_kurti, mens_pants, womens_pants).
+14 garment specs (6 men's, 8 women's, incl. mens_tshirt, womens_kurti, mens_trousers, womens_trousers).
 
 ## Ground truth test: blue polo (tape measure)
 Chest 53, length 72, shoulder 48, hem 52 cm.
