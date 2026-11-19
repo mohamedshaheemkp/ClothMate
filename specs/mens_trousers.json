@@ -7,62 +7,62 @@
   "points": [
     {
       "name": "waist_left",
-      "instruction": "Left end of the top edge of the waistband",
+      "instruction": "Upper waist left: left end of the top edge of the waistband",
       "required": true
     },
     {
       "name": "waist_right",
-      "instruction": "Right end of the top edge of the waistband",
+      "instruction": "Upper waist right: right end of the top edge of the waistband",
       "required": true
     },
     {
       "name": "waistband_center",
-      "instruction": "Centre of the top edge of the waistband (front)",
+      "instruction": "Centre of top waistband (directly above front zipper/fly)",
       "required": true
     },
     {
       "name": "crotch",
-      "instruction": "Crotch point: where the inner leg seams meet",
+      "instruction": "Crotch point: where inner leg seams join together",
       "required": true
     },
     {
       "name": "hip_left",
-      "instruction": "Left outer side seam at the same height as the crotch point (seat line)",
+      "instruction": "Hip left: outer side seam at the level of zipper bottom / crotch",
       "required": true
     },
     {
       "name": "hip_right",
-      "instruction": "Right outer side seam at the same height as the crotch point",
+      "instruction": "Hip right: outer side seam at the level of zipper bottom / crotch",
       "required": true
     },
     {
       "name": "thigh_outer",
-      "instruction": "Left leg, outer seam, about 2.5 cm below the crotch point",
+      "instruction": "Left leg outer seam, about 2.5 cm below crotch point",
       "required": true
     },
     {
       "name": "thigh_inner",
-      "instruction": "Left leg, inner seam, at the same height as thigh_outer",
+      "instruction": "Left leg inner seam, at the same height as thigh_outer",
       "required": true
     },
     {
       "name": "knee_outer",
-      "instruction": "Left leg, outer seam at knee level (about halfway between crotch and hem)",
+      "instruction": "Left leg outer seam at knee level (halfway between crotch and hem)",
       "required": true
     },
     {
       "name": "knee_inner",
-      "instruction": "Left leg, inner seam at the same height as knee_outer",
+      "instruction": "Left leg inner seam at the same height as knee_outer",
       "required": true
     },
     {
       "name": "hem_outer",
-      "instruction": "Left leg hem, outer corner",
+      "instruction": "Bottom of leg: outer corner (for waistband to bottom length)",
       "required": true
     },
     {
       "name": "hem_inner",
-      "instruction": "Left leg hem, inner corner",
+      "instruction": "Bottom of leg: inner corner (for crotch to bottom length)",
       "required": true
     }
   ],
@@ -72,7 +72,7 @@
       "from": "waist_left",
       "to": "waist_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Waist",
+      "tailor_measure": "Waistband width (upper waist left to right)",
       "ease_key": "waist"
     },
     {
@@ -80,7 +80,7 @@
       "from": "hip_left",
       "to": "hip_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Hip / seat",
+      "tailor_measure": "Hip / seat width (at end of zipper, left to right)",
       "ease_key": "hip"
     },
     {
@@ -88,7 +88,7 @@
       "from": "thigh_outer",
       "to": "thigh_inner",
       "kind": "flat_circumference",
-      "tailor_measure": "Thigh",
+      "tailor_measure": "Thigh width (upper leg)",
       "ease_key": "thigh"
     },
     {
@@ -96,7 +96,7 @@
       "from": "knee_outer",
       "to": "knee_inner",
       "kind": "flat_circumference",
-      "tailor_measure": "Knee (garment only)",
+      "tailor_measure": "Knee width (middle leg)",
       "ease_key": null
     },
     {
@@ -104,7 +104,7 @@
       "from": "hem_outer",
       "to": "hem_inner",
       "kind": "flat_circumference",
-      "tailor_measure": "Bottom opening (garment only)",
+      "tailor_measure": "Leg bottom opening (ankle width)",
       "ease_key": null
     },
     {
@@ -112,7 +112,7 @@
       "from": "waist_left",
       "to": "hem_outer",
       "kind": "straight",
-      "tailor_measure": "Outseam / trouser length",
+      "tailor_measure": "Outseam length (waistband top to outer leg bottom)",
       "ease_key": null
     },
     {
@@ -120,7 +120,7 @@
       "from": "crotch",
       "to": "hem_inner",
       "kind": "straight",
-      "tailor_measure": "Inseam",
+      "tailor_measure": "Inseam length (crotch joint to bottom of leg)",
       "ease_key": null
     },
     {
@@ -128,7 +128,7 @@
       "from": "crotch",
       "to": "waistband_center",
       "kind": "straight",
-      "tailor_measure": "Front rise (approx.)",
+      "tailor_measure": "Front rise (waist center to crotch joint)",
       "ease_key": null
     }
   ]

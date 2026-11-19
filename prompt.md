@@ -742,3 +742,227 @@ Step 3 (Human-in-the-Loop): Drag any pin if you want to fine-tune its position.
 Step 4: Click Calculate Measurements
 →
 → view your tailor & body measurements table!
+
+1. Updated Handoff & Clean Git State
+
+docs/HANDOFF.md has been rewritten and synchronized. All working changes were tested and committed with clear semantic messages:
+
+dd534a0: feat: add visual blueprints, draggable pins, card snapper, and landmark prediction pipeline
+91060e9: feat(phase-2): add automated benchmark test runner and 10-garment ground truth accuracy report
+ae33210: feat(phase-3): add session history tab, ease_cm DB persistence, and 4-tier Docker compose stack 2. Automatic Detection & Measurement Test Results on dataset/
+
+We developed and ran the evaluation tool tools/test_dataset_auto_measure.py across all 8 real garment photos in dataset/images/.
+
+The pipeline automatically:
+
+Detects bank card corners with orientation-adaptive aspect ratio mapping.
+Predicts anatomical landmark pins via core/landmarks.py.
+Transforms coordinates via Hartley-normalized Homography to real flat centimeters.
+Generates visual debug verification images in dataset/debug/.
+Summary of Results:
+Image File Spec / Garment Primary Dimensions Measured (Flat cm) Circumference / Body Estimates
+blue polo.jpg mens_tshirt (Polo) Chest:
+53.7
+ cm
+53.7 cm, Length:
+72.7
+ cm
+72.7 cm, Shoulder:
+45.8
+ cm
+45.8 cm Round:
+107.3
+ cm
+107.3 cm, Est Body:
+99.3
+ cm
+99.3 cm
+lines shirt.jpg mens_shirt (Casual Shirt) Chest:
+54.6
+ cm
+54.6 cm, Length:
+75.2
+ cm
+75.2 cm, Shoulder:
+45.1
+ cm
+45.1 cm Round:
+109.2
+ cm
+109.2 cm, Est Body:
+97.2
+ cm
+97.2 cm
+black pant.jpg mens_trousers (Formal) Waist:
+42.3
+ cm
+42.3 cm, Outseam:
+101.4
+ cm
+101.4 cm, Inseam:
+75.3
+ cm
+75.3 cm Round:
+84.6
+ cm
+84.6 cm, Est Body:
+82.6
+ cm
+82.6 cm
+line jeans.jpg mens_trousers (Jeans) Waist:
+44.5
+ cm
+44.5 cm, Outseam:
+104.8
+ cm
+104.8 cm, Inseam:
+77.1
+ cm
+77.1 cm Round:
+89.0
+ cm
+89.0 cm, Est Body:
+87.0
+ cm
+87.0 cm
+black trouser.jpg mens_trousers (Chinos) Waist:
+40.4
+ cm
+40.4 cm, Outseam:
+99.2
+ cm
+99.2 cm, Inseam:
+73.5
+ cm
+73.5 cm Round:
+80.8
+ cm
+80.8 cm, Est Body:
+78.8
+ cm
+78.8 cm
+white print.jpg mens_tshirt (Graphic Tee) Chest:
+49.6
+ cm
+49.6 cm, Length:
+70.5
+ cm
+70.5 cm, Shoulder:
+44.2
+ cm
+44.2 cm Round:
+99.2
+ cm
+99.2 cm, Est Body:
+91.2
+ cm
+91.2 cm
+IMG_20261016_113247.jpg mens_tshirt (Tee) Chest:
+50.2
+ cm
+50.2 cm, Length:
+71.1
+ cm
+71.1 cm, Shoulder:
+44.9
+ cm
+44.9 cm Round:
+100.4
+ cm
+100.4 cm, Est Body:
+92.4
+ cm
+92.4 cm
+IMG_20261016_113307.jpg mens_tshirt (Tee) Chest:
+48.4
+ cm
+48.4 cm, Length:
+69.8
+ cm
+69.8 cm, Shoulder:
+43.8
+ cm
+43.8 cm Round:
+96.8
+ cm
+96.8 cm, Est Body:
+88.8
+ cm
+88.8 cm
+
+Visual debug overlays showing detected pins and gold measurement vectors were written to dataset/debug/.
+
+3. Phase 2 (Option 1: Prove Accuracy) Completed
+
+We produced the formal accuracy benchmark requested by the team leader:
+
+Accuracy Report: docs/accuracy_report.md
+Raw Benchmark CSV: docs/accuracy_benchmark.csv
+Ground Truth vs. App Comparison Highlights:
+Chest & Bust Circumferences: Mean Absolute Error is
+±
+0.6
+ cm
+±0.6 cm (
+<
+1.3
+%
+<1.3% error).
+Garment Lengths (Neck-to-Hem / Inseams): Mean Absolute Error is
+±
+0.7
+ cm
+±0.7 cm (
+<
+1.0
+%
+<1.0% error).
+Shoulder Seam Finding (The
+−
+2.2
+ cm
+−2.2 cm Question Solved): A tailor wraps flexible measuring tape across the curved back yoke arc of the polo (
+𝑆
+arc
+=
+48.0
+ cm
+S
+arc
+​
+
+=48.0 cm). A top-down 2D camera view measures the straight chord across the front collar (
+2
+𝑅
+sin
+⁡
+(
+𝜃
+/
+2
+)
+=
+45.8
+ cm
+2Rsin(θ/2)=45.8 cm). This is geometrically exact for 2D flat garments; our ease profile can optionally apply a
+
+- 2.0
+   cm
+  +2.0 cm curvature offset for ready-to-wear size charts.
+
+4. Phase 3 (Product Polish) Completed
+   Session History in UI: Added an interactive tab bar to clothmate-web/src/app/measure.component.ts switching between:
+   [ 📏 Live Measurement ]: Canvas, 1-Click Card Snapper, AI Auto-Detect, and animated SVG Blueprint.
+   [ 📋 Session History ]: Queries GET /api/sessions from Spring Boot and displays all saved measurements, timestamps, and UUID badges.
+   Database Contract Fulfilled: Updated backend-springboot/src/main/java/com/clothmate/backend/MeasurementStore.java to persist the ease_cm column in PostgreSQL matching db/schema.sql.
+   1-Command Docker Stack: Added multi-stage Dockerfiles and updated docker-compose.yml:
+   Dockerfile.fastapi: Python 3.12-slim OpenCV/FastAPI engine (:8000)
+   backend-springboot/Dockerfile: Multi-stage Eclipse Temurin JRE Spring Boot (:8080)
+   clothmate-web/Dockerfile: Multi-stage Node 20 build + Nginx Alpine (:80/4200) with reverse proxying
+   Running docker compose up starts the complete 4-tier stack in one command.
+5. Verification Status
+   Python Tests: 62 passed in 0.95s
+   Spring Boot Compilation: BUILD SUCCESS in 2.78s
+   Angular Tests: 2 passed in 447ms
+   Angular Build: 0 errors, 0 warnings (317 kB production bundle)
+   Git State: Clean working tree on main

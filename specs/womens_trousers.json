@@ -72,7 +72,7 @@
       "from": "waist_left",
       "to": "waist_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Waist",
+      "tailor_measure": "Waistband width (upper waist left to right)",
       "ease_key": "waist"
     },
     {
@@ -80,7 +80,7 @@
       "from": "hip_left",
       "to": "hip_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Hip / seat",
+      "tailor_measure": "Hip / seat width (at end of zipper, left to right)",
       "ease_key": "hip"
     },
     {
@@ -88,7 +88,7 @@
       "from": "thigh_outer",
       "to": "thigh_inner",
       "kind": "flat_circumference",
-      "tailor_measure": "Thigh",
+      "tailor_measure": "Thigh width (upper leg)",
       "ease_key": "thigh"
     },
     {
@@ -96,7 +96,7 @@
       "from": "knee_outer",
       "to": "knee_inner",
       "kind": "flat_circumference",
-      "tailor_measure": "Knee (garment only)",
+      "tailor_measure": "Knee width (middle leg)",
       "ease_key": null
     },
     {
@@ -104,7 +104,7 @@
       "from": "hem_outer",
       "to": "hem_inner",
       "kind": "flat_circumference",
-      "tailor_measure": "Bottom opening (garment only)",
+      "tailor_measure": "Leg bottom opening (ankle width)",
       "ease_key": null
     },
     {
@@ -112,7 +112,7 @@
       "from": "waist_left",
       "to": "hem_outer",
       "kind": "straight",
-      "tailor_measure": "Outseam / trouser length",
+      "tailor_measure": "Outseam length (waistband top to outer leg bottom)",
       "ease_key": null
     },
     {
@@ -120,7 +120,7 @@
       "from": "crotch",
       "to": "hem_inner",
       "kind": "straight",
-      "tailor_measure": "Inseam",
+      "tailor_measure": "Inseam length (crotch joint to bottom of leg)",
       "ease_key": null
     },
     {
@@ -128,7 +128,7 @@
       "from": "crotch",
       "to": "waistband_center",
       "kind": "straight",
-      "tailor_measure": "Front rise (approx.)",
+      "tailor_measure": "Front rise (waist center to crotch joint)",
       "ease_key": null
     }
   ]

@@ -7,57 +7,57 @@
   "points": [
     {
       "name": "shoulder_left",
-      "instruction": "Left outer shoulder point: where the shoulder seam meets the sleeve",
+      "instruction": "Left outer shoulder point: where shoulder seam meets sleeve",
       "required": true
     },
     {
       "name": "shoulder_right",
-      "instruction": "Right outer shoulder point: where the shoulder seam meets the sleeve",
+      "instruction": "Right outer shoulder point: where shoulder seam meets sleeve",
       "required": true
     },
     {
       "name": "neck_shoulder",
-      "instruction": "Highest point of the shoulder seam, right next to the collar/neckline (left side)",
+      "instruction": "Highest point of shoulder next to collar (starting point for length down to bottom hem)",
       "required": true
     },
     {
       "name": "hem_center",
-      "instruction": "Bottom hem, in a straight line below the neck_shoulder point",
+      "instruction": "Bottom hem center, straight down from the highest collar point",
       "required": true
     },
     {
       "name": "chest_left",
-      "instruction": "Left armpit: where the sleeve seam meets the side seam",
+      "instruction": "Left armpit: where sleeve meets side seam (armpit to armpit chest)",
       "required": true
     },
     {
       "name": "chest_right",
-      "instruction": "Right armpit: where the sleeve seam meets the side seam",
+      "instruction": "Right armpit: where sleeve meets side seam (armpit to armpit chest)",
       "required": true
     },
     {
       "name": "waist_left",
-      "instruction": "Left side seam at waist level (narrowest part; for straight garments halfway between armpit and hem)",
+      "instruction": "Left side seam at waist level (halfway between armpit and bottom hem)",
       "required": false
     },
     {
       "name": "waist_right",
-      "instruction": "Right side seam at the same height as waist_left",
+      "instruction": "Right side seam at waist level (halfway between armpit and bottom hem)",
       "required": false
     },
     {
       "name": "hem_left",
-      "instruction": "Left bottom corner of the hem",
+      "instruction": "Left bottom corner of hem",
       "required": true
     },
     {
       "name": "hem_right",
-      "instruction": "Right bottom corner of the hem",
+      "instruction": "Right bottom corner of hem",
       "required": true
     },
     {
       "name": "sleeve_end",
-      "instruction": "Left sleeve: outer corner of the cuff / sleeve end (skip if sleeveless)",
+      "instruction": "Left sleeve: outer cuff end (shoulder to cuff end)",
       "required": false
     }
   ],
@@ -67,7 +67,7 @@
       "from": "shoulder_left",
       "to": "shoulder_right",
       "kind": "straight",
-      "tailor_measure": "Shoulder width",
+      "tailor_measure": "Shoulder width (left to right seam)",
       "ease_key": null
     },
     {
@@ -75,7 +75,7 @@
       "from": "chest_left",
       "to": "chest_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Chest",
+      "tailor_measure": "Chest size (armpit to armpit)",
       "ease_key": "chest"
     },
     {
@@ -83,7 +83,7 @@
       "from": "waist_left",
       "to": "waist_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Waist",
+      "tailor_measure": "Waist width (left to right)",
       "ease_key": "waist"
     },
     {
@@ -91,7 +91,7 @@
       "from": "hem_left",
       "to": "hem_right",
       "kind": "flat_circumference",
-      "tailor_measure": "Hip (approx., at hem)",
+      "tailor_measure": "Bottom hem width (left to right)",
       "ease_key": "hip"
     },
     {
@@ -99,7 +99,7 @@
       "from": "neck_shoulder",
       "to": "hem_center",
       "kind": "straight",
-      "tailor_measure": "Garment length",
+      "tailor_measure": "Garment length (highest collar point to bottom hem)",
       "ease_key": null
     },
     {
@@ -107,7 +107,7 @@
       "from": "shoulder_left",
       "to": "sleeve_end",
       "kind": "straight",
-      "tailor_measure": "Sleeve length",
+      "tailor_measure": "Sleeve length (shoulder to cuff end)",
       "ease_key": null
     }
   ]

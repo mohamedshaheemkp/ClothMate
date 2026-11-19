@@ -349,33 +349,33 @@ export class GarmentGuideComponent {
 
   // Anatomical landmark coordinates for TOPS
   private topLandmarks: LandmarkPoint[] = [
-    { key: 'neck_shoulder', name: 'Neck / Shoulder', x: 120, y: 45, instruction: 'Highest point of shoulder seam next to collar' },
+    { key: 'neck_shoulder', name: 'Highest Collar Point', x: 120, y: 45, instruction: 'Highest point of shoulder next to collar (starting point for length)' },
     { key: 'shoulder_left', name: 'Left Shoulder', x: 60, y: 85, instruction: 'Where outer shoulder seam meets the left sleeve' },
     { key: 'shoulder_right', name: 'Right Shoulder', x: 260, y: 85, instruction: 'Where outer shoulder seam meets the right sleeve' },
-    { key: 'chest_left', name: 'Left Armpit', x: 90, y: 140, instruction: 'Left armpit: where sleeve seam joins side seam' },
-    { key: 'chest_right', name: 'Right Armpit', x: 230, y: 140, instruction: 'Right armpit: where sleeve seam joins side seam' },
-    { key: 'waist_left', name: 'Left Waist', x: 112, y: 220, instruction: 'Left side seam at narrowest waist level' },
-    { key: 'waist_right', name: 'Right Waist', x: 208, y: 220, instruction: 'Right side seam at same waist height' },
-    { key: 'hem_left', name: 'Left Hem Corner', x: 110, y: 320, instruction: 'Bottom left corner of the hem' },
-    { key: 'hem_center', name: 'Center Hem', x: 160, y: 320, instruction: 'Bottom hem directly below neck_shoulder' },
-    { key: 'hem_right', name: 'Right Hem Corner', x: 210, y: 320, instruction: 'Bottom right corner of the hem' },
-    { key: 'sleeve_end', name: 'Left Sleeve Cuff', x: 230, y: 140, instruction: 'Outer edge of the sleeve cuff' },
+    { key: 'chest_left', name: 'Left Armpit', x: 90, y: 140, instruction: 'Left armpit: where sleeve meets side seam (armpit to armpit chest)' },
+    { key: 'chest_right', name: 'Right Armpit', x: 230, y: 140, instruction: 'Right armpit: where sleeve meets side seam (armpit to armpit chest)' },
+    { key: 'waist_left', name: 'Left Waist', x: 112, y: 220, instruction: 'Left side seam at waist level (halfway to hem)' },
+    { key: 'waist_right', name: 'Right Waist', x: 208, y: 220, instruction: 'Right side seam at waist level (halfway to hem)' },
+    { key: 'hem_left', name: 'Left Bottom Hem', x: 110, y: 320, instruction: 'Bottom left corner of the hem' },
+    { key: 'hem_center', name: 'Bottom Hem Center', x: 160, y: 320, instruction: 'Bottom hem straight down from collar' },
+    { key: 'hem_right', name: 'Right Bottom Hem', x: 210, y: 320, instruction: 'Bottom right corner of the hem' },
+    { key: 'sleeve_end', name: 'Sleeve Cuff End', x: 230, y: 140, instruction: 'Outer end of the sleeve cuff' },
   ];
 
   // Anatomical landmark coordinates for BOTTOMS
   private bottomLandmarks: LandmarkPoint[] = [
-    { key: 'waist_left', name: 'Left Waistband', x: 90, y: 40, instruction: 'Left end of the waistband top edge' },
-    { key: 'waistband_center', name: 'Center Waistband', x: 160, y: 40, instruction: 'Front center of waistband top edge' },
-    { key: 'waist_right', name: 'Right Waistband', x: 230, y: 40, instruction: 'Right end of the waistband top edge' },
-    { key: 'crotch', name: 'Crotch Fork', x: 160, y: 160, instruction: 'Crotch junction: where inner leg seams cross' },
-    { key: 'hip_left', name: 'Left Hip / Seat', x: 75, y: 130, instruction: 'Left outer side seam at crotch level' },
-    { key: 'hip_right', name: 'Right Hip / Seat', x: 245, y: 130, instruction: 'Right outer side seam at crotch level' },
-    { key: 'thigh_outer', name: 'Left Thigh Outer', x: 80, y: 180, instruction: 'Left outer seam ~2.5 cm below crotch' },
-    { key: 'thigh_inner', name: 'Left Thigh Inner', x: 155, y: 180, instruction: 'Left inner seam at same height as thigh outer' },
-    { key: 'knee_outer', name: 'Left Knee Outer', x: 88, y: 235, instruction: 'Left outer seam at knee level' },
-    { key: 'knee_inner', name: 'Left Knee Inner', x: 152, y: 235, instruction: 'Left inner seam at knee level' },
-    { key: 'hem_outer', name: 'Left Hem Outer', x: 95, y: 320, instruction: 'Left bottom hem outer corner' },
-    { key: 'hem_inner', name: 'Left Hem Inner', x: 145, y: 320, instruction: 'Left bottom hem inner corner' },
+    { key: 'waist_left', name: 'Upper Waist Left', x: 90, y: 40, instruction: 'Left end of waistband top edge' },
+    { key: 'waistband_center', name: 'Waist Center', x: 160, y: 40, instruction: 'Center of top waistband directly above front zipper' },
+    { key: 'waist_right', name: 'Upper Waist Right', x: 230, y: 40, instruction: 'Right end of waistband top edge' },
+    { key: 'crotch', name: 'Crotch (Legs Joint)', x: 160, y: 160, instruction: 'Crotch point: where inner leg seams join together' },
+    { key: 'hip_left', name: 'Hip Left (Zipper End)', x: 75, y: 130, instruction: 'Left outer seam at the level of zipper bottom / crotch' },
+    { key: 'hip_right', name: 'Hip Right (Zipper End)', x: 245, y: 130, instruction: 'Right outer seam at the level of zipper bottom / crotch' },
+    { key: 'thigh_outer', name: 'Thigh Outer', x: 80, y: 180, instruction: 'Outer thigh ~2.5 cm below crotch' },
+    { key: 'thigh_inner', name: 'Thigh Inner', x: 155, y: 180, instruction: 'Inner thigh at same height as outer thigh' },
+    { key: 'knee_outer', name: 'Knee Outer', x: 88, y: 235, instruction: 'Outer seam at knee level' },
+    { key: 'knee_inner', name: 'Knee Inner', x: 152, y: 235, instruction: 'Inner seam at knee level' },
+    { key: 'hem_outer', name: 'Leg Bottom Outer', x: 95, y: 320, instruction: 'Bottom of leg: outer corner' },
+    { key: 'hem_inner', name: 'Leg Bottom Inner', x: 145, y: 320, instruction: 'Bottom of leg: inner corner (for length from crotch)' },
   ];
 
   // Landmarks for DRESSES
