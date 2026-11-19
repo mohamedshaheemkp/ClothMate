@@ -11,6 +11,54 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clothmate -d clothmate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile.fastapi
+    container_name: clothmate-fastapi
+    environment:
+      CLOTHMATE_ENV: prod
+      CLOTHMATE_API_KEY: clothmate-dev-secret-key
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend-springboot
+      dockerfile: Dockerfile
+    container_name: clothmate-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/clothmate
+      SPRING_DATASOURCE_USERNAME: clothmate
+      SPRING_DATASOURCE_PASSWORD: clothmate_dev
+      CLOTHMATE_MEASURE_URL: http://fastapi:8000
+      CLOTHMATE_API_KEY: clothmate-dev-secret-key
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      fastapi:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./clothmate-web
+      dockerfile: Dockerfile
+    container_name: clothmate-web
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   pgdata:

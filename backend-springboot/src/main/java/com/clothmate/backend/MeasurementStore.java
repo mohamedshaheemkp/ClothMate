@@ -31,12 +31,13 @@ public class MeasurementStore {
             Map<?, ?> row = (Map<?, ?>) item;
             jdbc.update(
                 "INSERT INTO measurement "
-                    + "(session_id, name, flat_cm, garment_circumference_cm, estimated_body_cm) "
-                    + "VALUES (?, ?, ?, ?, ?)",
+                    + "(session_id, name, flat_cm, garment_circumference_cm, ease_cm, estimated_body_cm) "
+                    + "VALUES (?, ?, ?, ?, ?, ?)",
                 sessionId,
                 text(row.get("name")),
                 number(row.get("flat_cm")),
                 number(row.get("garment_circumference_cm")),
+                number(row.get("ease_cm")),
                 number(row.get("estimated_body_cm")));
         }
         return sessionId;

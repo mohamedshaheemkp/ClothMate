@@ -10,3 +10,8 @@
 | 2026-11-17 | Focus on normal-wear clothes first; innerwear (and its privacy concerns) deferred | Narrow scope for the demo | user |
 | 2026-11-17 | Browser-only photo handling stays the default; server upload is an open option for normal wear, pending leader sign-off | Already built; no longer a blocker | user/AI |
 | 2026-11-19 | Removed unused Angular scaffold files (app.html, app.css, garment.service.ts) | Nothing referenced them; build and tests still pass | user |
+| 2026-11-19 | Deduplicated pants vs. trousers to 14 canonical garment specs | Avoid redundancy and align tests and specs with documentation | user/AI |
+| 2026-11-19 | Explained shoulder $-2.2\text{ cm}$ variance as 2D Euclidean chord vs. 3D back-yoke curved tape arc | Geometrically exact pattern chord vs. curved tailoring tape path | user/AI |
+| 2026-11-19 | Added `ease_cm` insertion to `MeasurementStore.save` | Fulfill PostgreSQL database schema contract | user/AI |
+| 2026-11-19 | Added Session History view in Angular connected to `/api/sessions` | Allow reviewing persisted measurements across user runs | user/AI |
+| 2026-11-19 | Full 4-tier Docker compose containerization (`fastapi`, `backend`, `web`, `db`) | One-command industry-ready deployment (`docker compose up`) | user/AI |

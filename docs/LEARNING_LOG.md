@@ -17,6 +17,9 @@ Format: concept — one-line plain explanation — where it is in the code
 - Canvas Hit-Testing & Drag-and-Drop — using Euclidean distance math on mouse events to detect clicks on existing pins and dynamically reposition landmarks — clothmate-web/src/app/measure.component.ts
 - Orientation-Invariant Card Snapper — localized ROI contrast extraction that identifies card bounds and automatically maps the 8.56 cm long edge regardless of horizontal or vertical card placement — clothmate-web/src/app/card-detector.service.ts
 - Geometric Landmark Priors — anatomical keypoint prediction pipeline estimating coordinates across garment categories, serving as an architectural bridge for future deep learning models — core/landmarks.py
+- 2D Euclidean Chord vs. 3D Surface Arc — why a straight 2D vector across a garment collar measures 2.2 cm less than a flexible tailoring tape wrapped across the curved 3D back yoke — docs/accuracy_report.md
+- Multi-Stage Docker Builds — compiling TypeScript and Java in heavyweight build containers (Node/Maven) and copying only compiled binaries to tiny production runtime containers (Nginx/JRE) to keep image sizes small and secure — Dockerfile.fastapi, backend-springboot/Dockerfile, clothmate-web/Dockerfile
+- Nginx Reverse Proxy — routing frontend client calls to `/api/` directly to backend services within an internal Docker network, avoiding browser CORS blocks and hiding internal microservice topology — clothmate-web/nginx.conf, docker-compose.yml
 
 ## Questions I should be able to answer
 1. Why does the bank card give scale? What goes wrong if the card is tilted?

@@ -47,6 +47,14 @@ interface MeasureResult {
   ease_status?: string;
 }
 
+interface SessionHistoryItem {
+  id: string;
+  created_at: string;
+  garment_id: string;
+  fit: string;
+  method: string;
+}
+
 const CARD_STEPS: Step[] = [
   { key: 'card:top_left', label: 'Reference corner 1 of 4: TOP-LEFT (card long edge is "top")', required: true },
   { key: 'card:top_right', label: 'Reference corner 2 of 4: TOP-RIGHT', required: true },
@@ -60,139 +68,210 @@ const CARD_STEPS: Step[] = [
   imports: [FormsModule, GarmentGuideComponent],
   template: `
     <div class="measure-container">
-      <h2>ClothMate - Garment Measurement</h2>
-
-      <div class="control-panel">
-        <label>
-          <b>Garment:</b>
-          <select [ngModel]="garmentId()" (ngModelChange)="selectGarment($event)">
-            <option value="">-- Choose a Garment --</option>
-            @for (g of garments(); track g.id) {
-              <option [value]="g.id">{{ g.display_name ?? g.id }} ({{ g.gender }}, {{ g.category }})</option>
-            }
-          </select>
-        </label>
-
-        <label>
-          <b>Fit Preference:</b>
-          <select [(ngModel)]="fit">
-            <option value="slim">Slim</option>
-            <option value="regular">Regular</option>
-            <option value="loose">Loose</option>
-          </select>
-        </label>
-
-        <label>
-          <b>Photo (Kept 100% in your browser):</b>
-          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" />
-        </label>
-      </div>
-
-      @if (error()) {
-        <p class="error-box">{{ error() }}</p>
-      }
-
-      @if (steps().length && hasImage()) {
-        <div class="instruction-box">
-          @if (currentStep(); as s) {
-            <span class="step-indicator">Step {{ stepIndex() + 1 }} of {{ steps().length }}:</span>
-            <span class="step-label">{{ s.label }}</span>
-            @if (isCardStep()) {
-              <button
-                type="button"
-                class="btn-snap"
-                [class.active]="cardSnapMode()"
-                (click)="toggleCardSnap()"
-                title="Click anywhere on the card to auto-snap all 4 corners"
-              >
-                {{ cardSnapMode() ? '🎯 1-Click Card Snap: ON' : '🎯 1-Click Card Snap: OFF' }}
-              </button>
-            }
-            @if (!isCardStep() && garmentId()) {
-              <button
-                type="button"
-                class="btn-ai"
-                (click)="autoDetectPoints()"
-                [disabled]="busy() || predictingLandmarks()"
-                title="Use AI to predict and place all landmark pins automatically"
-              >
-                {{ predictingLandmarks() ? '🤖 Detecting Points...' : '🤖 Auto-Detect Points' }}
-              </button>
-            }
-            @if (!s.required) {
-              <button class="btn-skip" (click)="skip()">Skip</button>
-            }
-          } @else {
-            <span class="step-indicator">All points placed!</span>
-            <span class="drag-hint">💡 You can drag any pin to adjust its position.</span>
-            <button class="btn-calculate" (click)="submit()" [disabled]="busy()">
-              {{ busy() ? 'Calculating...' : 'Calculate Measurements' }}
-            </button>
-          }
-          <button class="btn-undo" (click)="undo()" [disabled]="stepIndex() === 0">Undo Last Click</button>
+      <div class="header-row">
+        <div>
+          <h2>ClothMate — Garment Measurement</h2>
+          <p class="subtitle">AI-assisted tailoring measurements from overhead photos</p>
         </div>
-      }
-
-      <div class="workspace-grid">
-        <div class="canvas-column">
-          <div class="canvas-wrapper" [style.display]="hasImage() ? 'block' : 'none'">
-            <canvas
-              #canvas
-              (mousedown)="onMouseDown($event)"
-              (mousemove)="onMouseMove($event)"
-              (mouseup)="onMouseUp($event)"
-              (mouseleave)="onMouseUp()"
-            ></canvas>
-          </div>
-          @if (!hasImage()) {
-            <div class="empty-canvas-prompt">
-              <div class="prompt-icon">📷</div>
-              <h3>Upload a Garment Photo</h3>
-              <p>Choose an image above (JPEG or PNG). Place your garment flat with a bank card next to it.</p>
-            </div>
-          }
-        </div>
-
-        <div class="guide-column">
-          <app-garment-guide
-            [stepKey]="currentStep()?.key || null"
-            [stepLabel]="currentStep()?.label || null"
-            [category]="selectedGarment()?.category || 'top'"
-            [garmentDisplayName]="selectedGarment()?.display_name || garmentId()"
-          />
+        <div class="nav-tabs">
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab() === 'measure'"
+            (click)="switchTab('measure')"
+          >
+            📏 Live Measurement
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab() === 'history'"
+            (click)="switchTab('history')"
+          >
+            📋 Session History
+          </button>
         </div>
       </div>
 
-      @if (result(); as r) {
-        <div class="results-card">
-          <h3>Calculated Measurements</h3>
-          <p class="session-badge">Saved Session ID: <code>{{ r.session_id }}</code></p>
-
-          <table class="results-table">
-            <thead>
-              <tr>
-                <th>Measurement</th>
-                <th>Flat Garment (cm)</th>
-                <th>Circumference (cm)</th>
-                <th>Estimated Body (cm)</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (m of r.measurements; track m.name) {
-                <tr>
-                  <td>{{ m.tailor_measure ?? m.name }}</td>
-                  <td>{{ m.flat_cm }} cm</td>
-                  <td>{{ m.garment_circumference_cm != null ? m.garment_circumference_cm + ' cm' : '-' }}</td>
-                  <td>{{ m.estimated_body_cm != null ? m.estimated_body_cm + ' cm' : '-' }}</td>
-                </tr>
+      @if (activeTab() === 'measure') {
+        <div class="control-panel">
+          <label>
+            <b>Garment:</b>
+            <select [ngModel]="garmentId()" (ngModelChange)="selectGarment($event)">
+              <option value="">-- Choose a Garment --</option>
+              @for (g of garments(); track g.id) {
+                <option [value]="g.id">{{ g.display_name ?? g.id }} ({{ g.gender }}, {{ g.category }})</option>
               }
-            </tbody>
-          </table>
+            </select>
+          </label>
 
-          @if (r.warnings && r.warnings.length) {
-            @for (w of r.warnings; track w) {
-              <p class="warn-text">{{ w }}</p>
+          <label>
+            <b>Fit Preference:</b>
+            <select [(ngModel)]="fit">
+              <option value="slim">Slim</option>
+              <option value="regular">Regular</option>
+              <option value="loose">Loose</option>
+            </select>
+          </label>
+
+          <label>
+            <b>Photo (Kept 100% in your browser):</b>
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" />
+          </label>
+        </div>
+
+        @if (error()) {
+          <p class="error-box">{{ error() }}</p>
+        }
+
+        @if (steps().length && hasImage()) {
+          <div class="instruction-box">
+            @if (currentStep(); as s) {
+              <span class="step-indicator">Step {{ stepIndex() + 1 }} of {{ steps().length }}:</span>
+              <span class="step-label">{{ s.label }}</span>
+              @if (isCardStep()) {
+                <button
+                  type="button"
+                  class="btn-snap"
+                  [class.active]="cardSnapMode()"
+                  (click)="toggleCardSnap()"
+                  title="Click anywhere on the card to auto-snap all 4 corners"
+                >
+                  {{ cardSnapMode() ? '🎯 1-Click Card Snap: ON' : '🎯 1-Click Card Snap: OFF' }}
+                </button>
+              }
+              @if (!isCardStep() && garmentId()) {
+                <button
+                  type="button"
+                  class="btn-ai"
+                  (click)="autoDetectPoints()"
+                  [disabled]="busy() || predictingLandmarks()"
+                  title="Use AI to predict and place all landmark pins automatically"
+                >
+                  {{ predictingLandmarks() ? '🤖 Detecting Points...' : '🤖 Auto-Detect Points' }}
+                </button>
+              }
+              @if (!s.required) {
+                <button class="btn-skip" (click)="skip()">Skip</button>
+              }
+            } @else {
+              <span class="step-indicator">All points placed!</span>
+              <span class="drag-hint">💡 You can drag any pin to adjust its position.</span>
+              <button class="btn-calculate" (click)="submit()" [disabled]="busy()">
+                {{ busy() ? 'Calculating...' : 'Calculate Measurements' }}
+              </button>
             }
+            <button class="btn-undo" (click)="undo()" [disabled]="stepIndex() === 0">Undo Last Click</button>
+          </div>
+        }
+
+        <div class="workspace-grid">
+          <div class="canvas-column">
+            <div class="canvas-wrapper" [style.display]="hasImage() ? 'block' : 'none'">
+              <canvas
+                #canvas
+                (mousedown)="onMouseDown($event)"
+                (mousemove)="onMouseMove($event)"
+                (mouseup)="onMouseUp($event)"
+                (mouseleave)="onMouseUp()"
+              ></canvas>
+            </div>
+            @if (!hasImage()) {
+              <div class="empty-canvas-prompt">
+                <div class="prompt-icon">📷</div>
+                <h3>Upload a Garment Photo</h3>
+                <p>Choose an image above (JPEG or PNG). Place your garment flat with a bank card next to it.</p>
+              </div>
+            }
+          </div>
+
+          <div class="guide-column">
+            <app-garment-guide
+              [stepKey]="currentStep()?.key || null"
+              [stepLabel]="currentStep()?.label || null"
+              [category]="selectedGarment()?.category || 'top'"
+              [garmentDisplayName]="selectedGarment()?.display_name || garmentId()"
+            />
+          </div>
+        </div>
+
+        @if (result(); as r) {
+          <div class="results-card">
+            <h3>Calculated Measurements</h3>
+            <p class="session-badge">Saved Session ID: <code>{{ r.session_id }}</code></p>
+
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Measurement</th>
+                  <th>Flat Garment (cm)</th>
+                  <th>Circumference (cm)</th>
+                  <th>Estimated Body (cm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of r.measurements; track m.name) {
+                  <tr>
+                    <td>{{ m.tailor_measure ?? m.name }}</td>
+                    <td>{{ m.flat_cm }} cm</td>
+                    <td>{{ m.garment_circumference_cm != null ? m.garment_circumference_cm + ' cm' : '-' }}</td>
+                    <td>{{ m.estimated_body_cm != null ? m.estimated_body_cm + ' cm' : '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            @if (r.warnings && r.warnings.length) {
+              @for (w of r.warnings; track w) {
+                <p class="warn-text">{{ w }}</p>
+              }
+            }
+          </div>
+        }
+      }
+
+      @if (activeTab() === 'history') {
+        <div class="history-card">
+          <div class="history-header">
+            <div>
+              <h3>Recent Measurement Sessions</h3>
+              <p class="subtext">Persisted in PostgreSQL database via Spring Boot repository</p>
+            </div>
+            <button class="btn-refresh" (click)="loadHistory()" [disabled]="loadingHistory()">
+              {{ loadingHistory() ? 'Loading...' : '🔄 Refresh History' }}
+            </button>
+          </div>
+
+          @if (loadingHistory()) {
+            <p class="loading-hint">Loading persisted sessions from database...</p>
+          } @else if (historySessions().length === 0) {
+            <div class="empty-history">
+              <p>No saved sessions found in PostgreSQL database.</p>
+              <p class="subtext">Perform a measurement in the <b>Live Measurement</b> tab to store a session.</p>
+            </div>
+          } @else {
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Created At</th>
+                  <th>Garment ID</th>
+                  <th>Fit</th>
+                  <th>Method</th>
+                  <th>Session ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of historySessions(); track s.id) {
+                  <tr>
+                    <td>{{ s.created_at }}</td>
+                    <td><b>{{ s.garment_id }}</b></td>
+                    <td><span class="badge fit-badge">{{ s.fit }}</span></td>
+                    <td><span class="badge method-badge">{{ s.method }}</span></td>
+                    <td><code>{{ s.id }}</code></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           }
         </div>
       }
@@ -205,9 +284,109 @@ const CARD_STEPS: Step[] = [
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #222;
     }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
     h2 {
-      margin-top: 0;
+      margin: 0;
       color: #1a237e;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #1e40af;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+    .history-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .history-header h3 {
+      margin: 0;
+      color: #0f172a;
+    }
+    .subtext {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .btn-refresh {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .history-table th, .history-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+    }
+    .history-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .fit-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .method-badge {
+      background: #f0fdf4;
+      color: #15803d;
+    }
+    .empty-history {
+      padding: 30px;
+      text-align: center;
+      color: #64748b;
+    }
+    .loading-hint {
+      color: #2563eb;
+      font-style: italic;
     }
     .control-panel {
       display: flex;
@@ -415,6 +594,10 @@ export class MeasureComponent {
   isCardStep = computed(() => !!this.currentStep()?.key.startsWith('card:'));
   predictingLandmarks = signal(false);
 
+  activeTab = signal<'measure' | 'history'>('measure');
+  historySessions = signal<SessionHistoryItem[]>([]);
+  loadingHistory = signal(false);
+
   fit = 'regular';
   private img: HTMLImageElement | null = null;
   private draggingKey: string | null = null;
@@ -425,6 +608,26 @@ export class MeasureComponent {
     this.http.get<GarmentInfo[]>('/api/garments').subscribe({
       next: (list) => this.garments.set(list),
       error: () => this.error.set('Cannot reach backend. Make sure Spring Boot and Python FastAPI are running.'),
+    });
+  }
+
+  switchTab(tab: 'measure' | 'history') {
+    this.activeTab.set(tab);
+    if (tab === 'history') {
+      this.loadHistory();
+    }
+  }
+
+  loadHistory() {
+    this.loadingHistory.set(true);
+    this.http.get<SessionHistoryItem[]>('/api/sessions').subscribe({
+      next: (list) => {
+        this.historySessions.set(list);
+        this.loadingHistory.set(false);
+      },
+      error: () => {
+        this.loadingHistory.set(false);
+      },
     });
   }
 
