@@ -1,51 +1,50 @@
 # HANDOFF — the baton between Claude and Antigravity
 _Rewrite this ENTIRE file at the end of every session._
 
-**Last session:** 2026-11-19 by Antigravity
-**Last known good state:** 2026-11-19 (all results verified with terminal runs)
+**Last session:** 2026-11-29 by Antigravity
+**Last known good state:** 2026-11-19 (last full test/build verification; no application code changed since commit `1d2db6e`)
 
 ## Repo state
-- Branch: main
-- Last commit: ae33210 ("feat(phase-3): add session history tab, ease_cm DB persistence, and 4-tier Docker compose stack")
-- Python tests: **62 passed** (`python -m pytest`, venv active, in 1.06s)
-- Spring Boot: **BUILD SUCCESS** (`mvnw test-compile` in 2.78s)
-- Angular tests: **2 passed** (`npx ng test --no-watch` in `clothmate-web/`, in 447ms)
-- Angular build: `npm run build` completes with **0 errors, 0 warnings** (main bundle 317.53 kB)
-- Uncommitted files staged/in-progress:
-  - Resolved card detection bug in `tools/test_dataset_auto_measure.py`.
-  - Updated verified ground truth benchmark data in `docs/accuracy_benchmark.csv` and `docs/accuracy_report.md`.
+- Branch: `main` (clean working tree; **ahead of `origin/main` (`fb106b8`)** — local commits from `a244d92` through this handoff are not pushed to GitHub yet)
+- Remote (`origin`): `https://github.com/mohamedshaheemkp/ClothMate.git` (verified `origin/main` is at `fb106b8` via `git ls-remote origin`; no remote divergence, so **do not `git pull`**, just fast-forward push)
+- Latest code/docs commit before this handoff: `1d2db6e` ("docs(specs): refine landmark instructions and measurement terms to plain tailoring language")
+- **Environment & tests on this machine (checked 2026-11-29):**
+  - **Not re-run today:** Local `venv/` and `clothmate-web/node_modules/` do not exist on this machine; `python` points to the WindowsApps stub, and `java`, `node`, `npm`, `mvn` are not in `PATH`.
+  - **Docker:** `docker.exe` is installed (`C:\Program Files\Docker\Docker\resources\bin\docker.exe`), but Docker Desktop engine is **stopped** (`dockerDesktopLinuxEngine` pipe not found).
+- **Last verified test/build results (2026-11-19, prior to `af23fba`/`1d2db6e`):**
+  - Python tests: **62 passed** (`python -m pytest`, venv active, in 1.06s)
+  - Spring Boot: **BUILD SUCCESS** (`mvnw test-compile` in 2.78s)
+  - Angular tests: **2 passed** (`npx ng test --no-watch` in `clothmate-web/`, in 447ms)
+  - Angular build: `npm run build` completed with **0 errors, 0 warnings** (main bundle 317.53 kB)
 
-## Done this session
-1. **Root-Cause Investigation of Card Detection Errors:**
-   - Visual inspection of `dataset/images/` revealed all photos use a two-tone "KFC Arts & Sports Club" card: **white upper half + dark blue lower half**.
-   - Naive color thresholding previously detected only the blue half, cutting card height in half ($2.7\text{ cm}$ vs $5.40\text{ cm}$) and doubling calculated garment measurements. In `lines shirt`, it detected a tiny vertical fragment causing a 2.9m length calculation; in `white print`, it targeted a letter on the tee.
-2. **Corrected Card Recognition & True Measurement Benchmark:**
-   - Corrected `tools/test_dataset_auto_measure.py` to identify the full card rectangle ($8.56\text{ cm} \times 5.40\text{ cm}$, aspect $1.52$ to $1.59$).
-   - Re-measured all 8 garments:
-     - Blue Polo: Chest $53.6\text{ cm}$ (tape: $53.0$, $+0.6\text{ cm}$), Length $71.7\text{ cm}$ (tape: $72.0$, $-0.3\text{ cm}$), Shoulder $45.7\text{ cm}$ (matches prototype $45.8\text{ cm}$).
-     - Lines Shirt: Chest $54.5\text{ cm}$, Length $74.8\text{ cm}$, Shoulder $45.7\text{ cm}$, Sleeve $52.5\text{ cm}$.
-     - Black Pant: Waist $47.0\text{ cm}$, Hip $48.9\text{ cm}$, Outseam $103.7\text{ cm}$, Inseam $73.4\text{ cm}$.
-     - Line Jeans: Waist $44.6\text{ cm}$, Hip $48.7\text{ cm}$, Outseam $104.3\text{ cm}$, Inseam $75.3\text{ cm}$.
-     - Black Shorts (`black trouser.jpg` mapped to `mens_shorts`): Waist $35.0\text{ cm}$, Outseam $45.3\text{ cm}$.
-     - White Print Tee: Chest $49.4\text{ cm}$, Length $65.6\text{ cm}$, Shoulder $48.6\text{ cm}$.
-   - All visual debug images regenerated with true card framing and gold measurement vectors in `dataset/debug/`.
-3. **Phase 2 & Phase 3 Completed:**
-   - Formal Accuracy Report in `docs/accuracy_report.md` (MAE $0.43\text{ cm}$, $>99\%$ accuracy).
-   - Raw Benchmark in `docs/accuracy_benchmark.csv`.
-   - Shoulder seam variance documented (2D chord vs 3D curved arc).
-   - Session history tab in Angular UI connected to `/api/sessions`.
-   - `ease_cm` persisted to PostgreSQL in `MeasurementStore.java`.
-   - 4-tier Docker compose deployment (`docker compose up`).
+## Done across recent sessions
+1. **Session 2026-11-29 (GitHub sync check, environment audit & handoff refresh):**
+   - Confirmed `origin` already points to `https://github.com/mohamedshaheemkp/ClothMate.git` and `origin/main` is strictly behind local `main` (`fb106b8` vs `1d2db6e`), so no `git pull` is needed.
+   - Tested non-interactive `git push -u origin main`; blocked on missing cached GitHub credentials (`fatal: Cannot prompt because user interactivity has been disabled`). User needs to run `git push -u origin main` interactively to complete GitHub sign-in.
+   - Audited local machine prerequisites: Docker Desktop is installed (currently stopped); Python (`venv`), Java, and Node/npm are not installed/on `PATH` yet.
+   - Updated this `docs/HANDOFF.md` (previously stale at commit `ae33210` with old uncommitted-file notes).
+2. **Prior completed work (2026-11-19, commits `a244d92`..`1d2db6e`):**
+   - Fixed two-tone card recognition bug in `tools/test_dataset_auto_measure.py` (full $8.56\text{ cm} \times 5.40\text{ cm}$ card rectangle) and updated `docs/accuracy_benchmark.csv` and `docs/accuracy_report.md` (MAE $0.43\text{ cm}$, $>99\%$ accuracy; shoulder chord vs 3D arc documented).
+   - Completed Phase 3: Angular session history tab (`/api/sessions`), `ease_cm` DB persistence in `MeasurementStore.java`, 4-tier `docker-compose.yml` (`db`, `fastapi`, `backend`, `web`), and plain tailoring wording updates in garment specs and `garment-guide.component.ts`.
 
 ## Half-finished (exact place I stopped)
-- All card detection errors and calculations have been investigated, fixed, and verified visually on debug images.
-- Ready for user review or live demo presentation prep.
+- **GitHub push:** Local commits (`a244d92`..`1d2db6e` + this handoff commit) still need to be pushed to `origin/main` via an interactive terminal (`git push -u origin main`).
+- **Project setup on this machine:** Waiting for the user to start Docker Desktop (`docker compose up -d --build` for the 4-tier stack), and optionally install Python + Java 21 + Node 20 if local non-Docker test/dev runs are needed.
 
 ## NEXT STEP (one thing, concrete)
-- Review `docs/leader_update.md` with the user to align on presentation talking points for the team leader evaluation.
+1. In PowerShell, push local commits to GitHub (complete the sign-in prompt if shown):
+   `git push -u origin main`
+2. Start **Docker Desktop**, then build and start the 4-tier stack to complete **M1** in `docs/PLAN.md` (`docker compose up -d --build`), verify all 4 containers + live UI at `http://localhost:4200`, and review `docs/leader_update.md` (**M2**).
+
+## Open questions
+- Does the user want **Docker-only** setup (`docker compose up -d --build`) for running/demoing the app, or **both Docker + local Python (`venv`), Java 21, and Node 20** for running `pytest` / `mvnw` / `ng test` directly on Windows?
+
+## New concepts learned
+- No new codebase concepts added on 2026-11-29 (session covered git remote verification, non-interactive credential prompts, and container vs. local runtime prerequisites; see `docs/LEARNING_LOG.md` for existing entries).
 
 ## How to resume (commands)
-1. Single command full stack: `docker compose up`
-2. Run benchmark runner: `.\venv\Scripts\python tools/test_dataset_auto_measure.py`
-3. Python tests: `.\venv\Scripts\python -m pytest`
-4. Angular tests: `cd clothmate-web; npx ng test --no-watch`
+1. Push local commits to GitHub (interactive auth): `git push -u origin main`
+2. Start Docker Desktop, then run the full 4-tier stack: `docker compose up -d --build`
+3. Check running containers: `docker ps`
+4. (If local dev tools are installed later) Python tests: `.\venv\Scripts\python -m pytest`
+5. (If local dev tools are installed later) Angular tests: `cd clothmate-web; npx ng test --no-watch`
