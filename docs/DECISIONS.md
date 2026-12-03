@@ -15,3 +15,4 @@
 | 2026-11-19 | Added `ease_cm` insertion to `MeasurementStore.save` | Fulfill PostgreSQL database schema contract | user/AI |
 | 2026-11-19 | Added Session History view in Angular connected to `/api/sessions` | Allow reviewing persisted measurements across user runs | user/AI |
 | 2026-11-19 | Full 4-tier Docker compose containerization (`fastapi`, `backend`, `web`, `db`) | One-command industry-ready deployment (`docker compose up`) | user/AI |
+| 2026-12-03 | Known issue: `docs/measurement_notes.md` line 39 (`*Status:*`) still lists deleted `mens_pants.json`/`womens_pants.json` | Preserved verbatim during Batch 2 move; will refresh in Batch 5 docs pass | user/AI |

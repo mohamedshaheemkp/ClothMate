@@ -1,3 +1,5 @@
+> ARCHIVED - outdated: says 58 tests and 16 specs; see docs/HANDOFF.md for current state.
+
 # ClothMate: Visual Plan and Status
 
 _Snapshot: 2026-11-17. Mermaid diagrams render on GitHub and in VS Code (Markdown Preview Mermaid Support extension)._
