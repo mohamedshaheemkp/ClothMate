@@ -17,6 +17,13 @@ _Rewrite this ENTIRE file at the end of every session._
   - Angular tests: **2 passed** (`npx ng test --no-watch` in `clothmate-web/`, in 447ms)
   - Angular build: `npm run build` completed with **0 errors, 0 warnings** (main bundle 317.53 kB)
 
+## Cleanup baseline
+- **Branch / tag:** `cleanup` at `18b9dd5` (`pre-cleanup` tag) — recorded 2026-12-03
+- **Python pytest (Docker `python:3.12-slim`):** `62 passed, 1 warning in 1.14s`
+- **Docker Compose stack (`docker compose up -d --build`):** 4 containers Up (`clothmate-backend`, `clothmate-fastapi`, `clothmate-web`, `clothmate-db`)
+- **FastAPI health (`http://localhost:8000/health`):** `{"status":"ok","garments":14}`
+- **Spring Boot health (`http://localhost:8080/api/health`):** `{"sessions":1,"status":"ok"}`
+
 ## Done across recent sessions
 1. **Session 2026-11-29 (GitHub sync check, environment audit & handoff refresh):**
    - Confirmed `origin` already points to `https://github.com/mohamedshaheemkp/ClothMate.git` and `origin/main` is strictly behind local `main` (`fb106b8` vs `1d2db6e`), so no `git pull` is needed.
