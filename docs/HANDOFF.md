@@ -1,17 +1,17 @@
 # HANDOFF — the baton between Claude and Antigravity
 _Rewrite this ENTIRE file at the end of every session._
 
-**Last session:** 2026-12-03 by Antigravity
-**Last known good state:** 2026-12-03 (commit `efc89a5` on branch `cleanup` — Batch 2 verified; Batch 3 investigated read-only with no code changes)
+**Last session:** 2026-12-05 by Antigravity
+**Last known good state:** 2026-12-05 (commit `1be0347` on branch `cleanup` — Batch 3a & 3c committed, `52 passed` in Docker pytest)
 
 ## Repo state
-- **Active branch:** `cleanup` (at `efc89a5` before this handoff commit; `pre-cleanup` tag is at `18b9dd5`; `main` is untouched at `8f50761`).
+- **Active branch:** `cleanup` (at `1be0347` before logging commit; `pre-cleanup` tag is at `18b9dd5`; `main` is untouched at `8f50761`).
 - **Cleanup rules still active:** Work ONLY on `cleanup`, never commit to `main`, never push, stage by explicit path only (no `git add -A`), never delete a test without explicit approval by exact test name.
 - **Recent commits on `cleanup`:**
+  - `1be0347` — `test(cleanup): batch 3c - merge unique assertions, remove overlapping test files`
+  - `13060b0` — `chore(cleanup): batch 3a - remove unused Phase 0 geometry and units modules`
+  - `783bbe2` — `docs: handoff 2026-12-03`
   - `efc89a5` — `chore(cleanup): batch 2 - move notes, request example and old plan into docs/`
-  - `dd96392` — `chore(cleanup): batch 1 - remove stray notes, trim empty pom tags, stub web README`
-  - `14d41e4` — `docs: record cleanup baseline (62 tests, 14 garments)`
-  - `18b9dd5` — `fix(build): align Java 21 and Node 24 so docker compose builds`
 - **Environment on this machine:**
   - **Docker Desktop:** Running. All checks run via Docker (`python:3.12-slim` for pytest; `docker compose up -d --build` for the 4-tier stack).
   - **Host PATH:** No local Python `venv/`, Java, Node, or Maven on PATH — do not run `npm install`, `pip install`, or `mvn` on the host.
@@ -31,34 +31,29 @@ _Rewrite this ENTIRE file at the end of every session._
    - **Batch 3 (read-only investigation only — zero files modified):** Completed `git grep` checks and assertion-by-assertion comparison for 3a–3e.
 
 ## Half-finished (exact place I stopped)
-- **Batch 3 (Dead Code & Tests):** Read-only evidence is gathered; awaiting user decisions before applying any edits/deletions:
-  - **3a (`core/geometry.py`, `core/units.py`):** Confirmed via `git grep` that nothing in `api/`, `core/`, `tools/`, or Angular imports them — only `tests/test_geometry.py` (4 tests) and `tests/test_units.py` (3 tests) do.
-  - **3b (Unused dress paths):** Confirmed `specs/womens_dress.json` has `"category": "top"`, so `core/landmarks.py` lines `50` & `87` (`elif category == "dress":`) and `clothmate-web/src/app/garment-guide.component.ts` lines `345-348`, `382`, `397` (`isDressCategory`, `dressLandmarks`) never execute. (Do NOT edit; log in `docs/DECISIONS.md` during Batch 3.)
-  - **3c (Overlapping tests — assertion audit):**
-    - `tests/test_api.py` (4 tests) vs `test_api_basic.py` + `test_api_measure.py` + `test_api_security.py` (15 tests): `test_api.py` has **4 assertions not in the split files**: `len(GET /v1/garments) >= 14`, `GET /v1/garments/mens_tshirt == 200`, `POST /v1/measure` missing top-level `card`/`points` → `422`, and negative `card.top_left.x = -5` → `422`.
-    - `tests/test_homography_mapping.py` (8 tests) vs `test_mapping.py` + `test_compute_homography.py` (14 tests): `test_homography_mapping.py` has **5 distinct validation tests not in `test_mapping.py`**: `test_wrong_corner_order_is_rejected` (bow-tie `[0,2,1,3]`), `test_missing_required_point_is_rejected`, `test_unknown_point_is_rejected`, `test_two_points_on_top_of_each_other_are_rejected`, and `test_tiny_reference_is_rejected`. Only 3 tests overlap (`test_homography_recovers_known_mapping`, `test_tshirt_numbers_survive_tilt`, `test_every_spec_loads_and_names_are_consistent`).
-  - **3d (`tools/test_dataset_auto_measure.py`):** Line `238` fallback calls `predict_landmarks(spec_id, w, h)` passing a `str` where `core/landmarks.py:11` expects `spec: dict` (report/log only; do not fix in Batch 3).
-  - **3e (Angular):** `clothmate-web/src/app/app.routes.ts` (`routes = []`) and `app.config.ts` (`provideRouter(routes)`) have 0 active routes and no `<router-outlet>`; all other imports in `clothmate-web/src/app/*.ts` are used; `standalone: true` appears only in `clothmate-web/src/app/measure.component.ts:67`.
-- **Batch 4 (Requirements split):** Not started (verify `cv2`/`PIL`/`tkinter` usage with `git grep` first, ask before editing `Dockerfile.fastapi`).
-- **Batch 5 (Docs refresh):** Not started (align 14 specs & test count across docs, update `docs/measurement_notes.md` status line, add `docs/leader_update.md` benchmark note, create root `README.md`, finalize `docs/HANDOFF.md` & `docs/LEARNING_LOG.md`).
+- **Batch 3 (Done — 2026-12-05):**
+  - **3a (`13060b0`):** Deleted `core/geometry.py`, `core/units.py`, `tests/test_geometry.py`, `tests/test_units.py` (-7 tests -> `55 passed`); updated `docs/LEARNING_LOG.md` reference to `core/homography.py`.
+  - **3c (`1be0347`):** Merged 9 unique assertions into `tests/test_api_basic.py` (+2), `tests/test_api_measure.py` (+2), and `tests/test_mapping.py` (+5) (`64 passed`), then removed `tests/test_api.py` (-4) and `tests/test_homography_mapping.py` (-8) -> `52 passed` (`62 - 7 + 9 - 12 = 52`).
+  - **3b, 3d, 3e:** Logged only (no code changes) in `docs/DECISIONS.md` and `Found, not fixed` below.
+- **Batch 4 (Requirements split):** Next up (verify `cv2`/`PIL`/`tkinter` usage with `git grep` first, ask before editing `Dockerfile.fastapi`).
+- **Batch 5 (Docs refresh):** Not started (align 14 specs & 52 test count across docs, update `docs/measurement_notes.md` status line, add `docs/leader_update.md` benchmark note, create root `README.md`, finalize `docs/HANDOFF.md` & `docs/LEARNING_LOG.md`).
 
 ## Found, not fixed (out of scope for repo cleanup)
 - Hardcoded secrets in `docker-compose.yml` / `application.properties` (move to `.env` later)
 - Hard-coded `confidence=0.88` in `api/main.py`
 - A4 reference dropdown, scale-sanity check, and label overlap in `garment-guide.component.ts`
 - Auto-detect accuracy or any change to measurement math
-- `tools/test_dataset_auto_measure.py:238` fallback `predict_landmarks(spec_id, w, h)` type bug
-- Unused `dress` branches in `core/landmarks.py` and `garment-guide.component.ts` (`womens_dress.json` has `"category": "top"`)
+- **3b:** `dress` branches in `core/landmarks.py` and `clothmate-web/src/app/garment-guide.component.ts` never run because `specs/womens_dress.json` has `"category": "top"`.
+- **3d:** `tools/test_dataset_auto_measure.py:238` passes a `str` (`spec_id`) to `predict_landmarks`, which expects a spec `dict` (`AttributeError` for any image not in the hardcoded list).
+- **3e:** `clothmate-web/src/app/app.routes.ts` is empty and `provideRouter` is unused; `standalone: true` in `measure.component.ts` is redundant. Kept on purpose: `ng test` cannot run on this machine, and the planned login phase needs the router.
 - Stale `*Status:*` line in `docs/measurement_notes.md:39` (refresh in Batch 5)
 
 ## NEXT STEP (one thing, concrete)
-1. Get user approval on the **Batch 3** decisions (**3a**, **3c**, **3e** below), log **3b** & **3d** in `docs/DECISIONS.md`, run the Docker `pytest` + `docker compose up -d --build` + health checks, and commit `chore(cleanup): batch 3 - ...` on `cleanup`.
-2. Then proceed to **Batch 4** (evidence first) and **Batch 5**.
+1. Start **Batch 4 (Requirements split)** after user approval: verify `cv2`/`PIL`/`tkinter` usage with `git grep`, propose split `requirements.txt` + `requirements-tools.txt`, and check `Dockerfile.fastapi`.
+2. Then finish **Batch 5 (Docs refresh)**.
 
 ## Open questions
-- **3a:** Keep `core/geometry.py`, `core/units.py`, `tests/test_geometry.py`, and `tests/test_units.py` as Phase 0 teaching examples, or delete them (-7 tests)?
-- **3c:** Keep `tests/test_api.py` and `tests/test_homography_mapping.py` as-is, OR copy their missing distinct assertions into `test_api_basic.py`/`test_api_measure.py` and `test_mapping.py` first and then delete the overlapping tests with explicit per-test approval?
-- **3e:** Remove `standalone: true` in `clothmate-web/src/app/measure.component.ts:67` (and/or unused router wiring), or leave Angular files unchanged?
+- None blocking Batch 4; waiting for user `"approved"` to begin Batch 4 evidence check.
 
 ## New concepts learned
 - Pending Batch 5 update to `docs/LEARNING_LOG.md`: `git mv` rename tracking vs delete+add, assertion-by-assertion test audits before removing overlapping test files, and LF vs CRLF diff checks (`git diff --stat`) on Windows.
