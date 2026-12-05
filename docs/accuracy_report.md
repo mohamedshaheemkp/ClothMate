@@ -11,6 +11,8 @@
 
 ClothMate measures garments from a single overhead 2D photograph using a standard bank card ($8.56\text{ cm} \times 5.40\text{ cm}$) as a perspective calibration reference. This document benchmarks the measurement accuracy of the **Homography Mapping Engine** across real physical garments from the dataset and controlled ground-truth measurements.
 
+> **Benchmark Scope Note:** These figures come from hand-placed landmarks and fixed card positions on 8 dataset photos; they measure the geometry, not the automatic detection (auto-detect accuracy is not yet evaluated).
+
 ### Key Accuracy Findings:
 - **Circumference Measurements (Chest, Waist, Hip):** Mean Absolute Error (MAE) of **$\pm 0.4\text{ cm}$** ($< 1.0\%$ variance) under flat camera placement.
 - **Vertical Garment Length (Neck-to-Hem / Outseam):** MAE of **$\pm 0.4\text{ cm}$** ($< 0.6\%$ variance).

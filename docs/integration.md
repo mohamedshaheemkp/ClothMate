@@ -1,37 +1,36 @@
-# Integration guide (Task 3)
+# Integration Guide
 
-## Architecture
+## What is implemented (current 4-tier Docker Compose stack)
+
+Run everything with `docker compose up -d --build`:
 
 ```
-Browser (React or Angular page)
-  - user picks garment, loads the photo (stays in the browser)
-  - clicks the 4 reference corners + garment points on a <canvas>
-  - sends only NUMBERS (pixel positions) as JSON
-        |
-        v
-Website backend (FastAPI  OR  Spring Boot)      <- login, roles, PostgreSQL writes
-        |  adds API key, forwards JSON
-        v
-ClothMate measurement service (this repo, FastAPI)   <- pure maths, stateless
-        |  returns measurements JSON
-        v
-Website backend saves to PostgreSQL, returns result -> shown in a popup/modal
+Angular + Nginx (:4200)  -->  Spring Boot (:8080)  -->  FastAPI (:8000)
+  - photo stays in browser      - RestClient proxy        - stateless math
+  - sends (x, y) JSON only      - JdbcTemplate store      - 14 garment specs
+                                - DEMO_USER (no login)    - Hartley homography
+                                        |
+                                        v
+                                PostgreSQL 16 (:5432)
 ```
 
-Why this shape
-- Streamlit is not needed: React/Angular draw the click screen; the service only does maths.
-- Photos never leave the browser: no upload risk, no storage of private images (important for innerwear).
-- One service, two frontends: React+FastAPI and Angular+Spring Boot call the same API.
-- Only the website backend talks to PostgreSQL (one writer, one set of permissions).
+Implemented endpoints:
+- **Spring Boot (`:8080`):** `GET /api/health`, `GET /api/garments`, `GET /api/garments/{id}`, `POST /api/measure`, `POST /api/predict-landmarks`, `GET /api/sessions` (proxied from Angular via Nginx `/api/`).
+- **FastAPI (`:8000`):** `GET /health`, `GET /v1/garments`, `GET /v1/garments/{id}`, `POST /v1/measure`, `POST /v1/predict-landmarks`.
+- **Implementation notes:** Spring Boot uses `RestClient` + `JdbcTemplate` (`MeasurementStore`) with `DEMO_USER` (no login/RBAC yet). The Angular UI shows measurement results inline alongside a Session History tab (not a modal popup).
 
-The "iframe" quick option (embedding a Streamlit page) is not part of this design.
+Why this shape:
+- Streamlit is not used: Angular renders the interactive canvas; FastAPI handles only measurement maths.
+- Photos never leave the browser: no upload risk or storage of private images (important for innerwear later).
+- Only Spring Boot writes to PostgreSQL (one writer, parameterised JDBC).
 
-## API contract
+## API contract (FastAPI `:8000`)
 
-`GET /v1/garments` -> list of garment types.
-`GET /v1/garments/{id}` -> ordered `points` (name + on-screen instruction + required flag).
-
-`POST /v1/measure`
+- `GET /health` -> `{"status": "ok", "garments": 14}`
+- `GET /v1/garments` -> list of `14` garment types (`6` men's, `8` women's).
+- `GET /v1/garments/{id}` -> ordered `points` (name + instruction + required flag).
+- `POST /v1/predict-landmarks` -> geometric prior point suggestions for a `garment_id` and image size.
+- `POST /v1/measure`:
 ```json
 {
   "garment_id": "mens_tshirt",
@@ -45,9 +44,11 @@ The "iframe" quick option (embedding a Streamlit page) is not part of this desig
 ```
 Coordinates are in ORIGINAL photo pixels (not the shrunk canvas size).
 The card's "top" edge is its LONG edge. Errors come back as HTTP 422 with a readable message.
-Response: `measurements[]` (flat_cm, garment_circumference_cm, ease_cm, estimated_body_cm), `warnings[]`.
+Response: `measurements[]` (`flat_cm`, `garment_circumference_cm`, `ease_cm`, `estimated_body_cm`), `warnings[]`.
 
-## Frontend: the click screen (React sketch, untested)
+## Frontend click screen (original design sketch, not the implemented code)
+
+> **Note:** Below is the original React integration sketch kept as reference; the implemented frontend is Angular (`clothmate-web/src/app/measure.component.ts`).
 
 ```jsx
 // Convert a click on the shrunk canvas into ORIGINAL photo pixels
@@ -62,13 +63,12 @@ function toImagePixels(evt, canvas, img) {
 // in the order returned by GET /v1/garments/{id}; "Skip" for points with required:false.
 // Then: fetch('/api/measure', {method:'POST', headers:{'Content-Type':'application/json'},
 //        body: JSON.stringify({garment_id, fit, reference, card, points})})
-// Show the result and warnings inside a modal (<dialog>) on the page.
 ```
-Angular: same flow in a component; use `HttpClient.post<MeasureResponse>('/api/measure', body)`.
-Call YOUR website backend (same origin, session/JWT login), never the measurement service
-directly from the browser, so the API key never reaches the browser.
+Call your website backend (same origin), never FastAPI directly from the browser, so `CLOTHMATE_API_KEY` never reaches the browser.
 
-## Spring Boot proxy (sketch, untested)
+## Spring Boot proxy (original design sketch, not the implemented code)
+
+> **Note:** Below is the original WebFlux/JPA design sketch kept as reference; the implemented backend in `backend-springboot/` uses blocking `RestClient`, `JdbcTemplate`, and `DEMO_USER` (no Spring Security `Authentication` yet).
 
 ```java
 @RestController @RequestMapping("/api")
@@ -86,16 +86,9 @@ class MeasureController {
   }
 }
 ```
-If the website backend is FastAPI instead: import `measure_garment` directly, or mount the
-router, and replace `require_api_key` with the site's own JWT dependency.
 
 ## Security checklist (what is in the code vs. what you still must do)
 
-In the code now: strict input validation (types, ranges, NaN/inf rejected, unknown fields rejected),
-garment ids restricted to `[a-z0-9_]`, 100 KB body limit, API-key check with constant-time compare,
-CORS closed unless configured, no internal errors leaked, security headers, no photos handled.
+In the code now: strict input validation (types, ranges, NaN/inf rejected, unknown fields rejected), garment ids restricted to `[a-z0-9_]`, 100 KB body limit, API-key check with constant-time compare, CORS closed unless configured, no internal errors leaked, security headers, no photos handled, Docker Compose multi-container packaging (`clothmate-fastapi` 322MB).
 
-Still to do before production: HTTPS only, rate limiting at the gateway, real login (JWT) instead
-of a shared key, secrets in a vault/env (never in git), proxy-level body limit (the header check
-alone can be bypassed with chunked requests), Docker image + CI running pytest, dependency scanning,
-data-retention and privacy policy, ease values signed off by a tailor.
+Still to do before production: HTTPS only, rate limiting at the gateway, real login (JWT/roles) instead of `DEMO_USER`, secrets moved out of `docker-compose.yml` / `application.properties` into `.env` or a secret vault, proxy-level body limit (the header check alone can be bypassed with chunked requests), CI running `pytest` + build checks, dependency scanning, data-retention and privacy policy, ease values signed off by a tailor.

@@ -1,5 +1,5 @@
 # ClothMate — Project Context
-_Last verified: 2026-11-11 (update when things change)_
+_Last verified: 2026-12-05 (update when things change)_
 
 ## Goal
 Assignment for a company: an AI-assisted tool that measures clothes from a camera/uploaded
@@ -25,10 +25,11 @@ Angular (clothmate-web) -> Spring Boot :8080 -> Python FastAPI :8000
                             PostgreSQL (Docker)
 - Photo never leaves the browser; only points + metadata are sent.
 - Python: validation, scale + homography, point -> measurement mapping, API-key check,
-  request-size limit, safe errors.
-- Spring: /api/health, /api/garments, /api/garments/{id}, /api/measure, /api/sessions;
+  request-size limit, safe errors (52 Python tests passing).
+- Spring: /api/health, /api/garments, /api/garments/{id}, /api/measure, /api/predict-landmarks, /api/sessions;
   forwards /measure to Python and saves to tables `measurement`, `measurement_session`.
 - Angular: measurement canvas - user clicks 4 card corners, then garment points.
+- Stack runs via `docker compose up -d --build` (4 services: :4200, :8080, :8000, :5432).
 
 ## Method (how a measurement is computed)
 1. Click 4 card corners -> homography maps image pixels to a flat real-world plane (cm).
