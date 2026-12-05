@@ -8,6 +8,7 @@ From the repo root:
 Check: http://localhost:8000/health shows {"status":"ok",...}
 (No Docker? Install PostgreSQL, create DB/user "clothmate", run db/schema.sql, then start the Python
 service manually: PowerShell `$env:CLOTHMATE_ENV="dev"; uvicorn api.main:app --port 8000`.)
+Running tools/ locally: `pip install -r requirements-tools.txt` (`measure_photo.py` also needs `tkinter`).
 
 ## 2. Spring Boot backend
     cd backend-springboot

@@ -1,0 +1,5 @@
+# Tool-only dependencies (tools/measure_photo.py, tools/test_dataset_auto_measure.py)
+# measure_photo.py also needs Python's tkinter (bundled with the Windows installer).
+-r requirements.txt
+pillow==13.0.0
+opencv-python-headless>=4.8.0
