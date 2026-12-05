@@ -1,7 +1,7 @@
 # Learning log — things I must be able to explain to the company
 Format: concept — one-line plain explanation — where it is in the code
 
-- Homography — maps a tilted photo plane to a flat real-world plane using 4 known points — python core/geometry
+- Homography — maps a tilted photo plane to a flat real-world plane using 4 known points — core/homography.py
 - Hartley normalization — rescales points before computing homography so the math is stable — core
 - REST API — frontend asks backend using URLs + JSON — Spring controllers
 - Ground Truth Validation — testing software measurements against a physical tape measure before training ML models — testing/accuracy
