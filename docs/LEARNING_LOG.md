@@ -1,7 +1,7 @@
 # Learning log — things I must be able to explain to the company
 Format: concept — one-line plain explanation — where it is in the code
 
-- Homography — maps a tilted photo plane to a flat real-world plane using 4 known points — python core/geometry
+- Homography — maps a tilted photo plane to a flat real-world plane using 4 known points — core/homography.py
 - Hartley normalization — rescales points before computing homography so the math is stable — core
 - REST API — frontend asks backend using URLs + JSON — Spring controllers
 - Ground Truth Validation — testing software measurements against a physical tape measure before training ML models — testing/accuracy
@@ -20,6 +20,11 @@ Format: concept — one-line plain explanation — where it is in the code
 - 2D Euclidean Chord vs. 3D Surface Arc — why a straight 2D vector across a garment collar measures 2.2 cm less than a flexible tailoring tape wrapped across the curved 3D back yoke — docs/accuracy_report.md
 - Multi-Stage Docker Builds — compiling TypeScript and Java in heavyweight build containers (Node/Maven) and copying only compiled binaries to tiny production runtime containers (Nginx/JRE) to keep image sizes small and secure — Dockerfile.fastapi, backend-springboot/Dockerfile, clothmate-web/Dockerfile
 - Nginx Reverse Proxy — routing frontend client calls to `/api/` directly to backend services within an internal Docker network, avoiding browser CORS blocks and hiding internal microservice topology — clothmate-web/nginx.conf, docker-compose.yml
+- `git branch` + `git tag` safety net — isolating risky cleanups on a branch (`cleanup`) with a tag (`pre-cleanup`) so `main` stays untouched and any batch can be reverted cleanly — git
+- Dead-code evidence with `git grep` — proving a module or dependency has zero callers across `api/`, `core/`, and `tests/` before deleting or moving it — shell
+- Merge-before-delete for overlapping tests — auditing assertions one by one and copying unique checks into the kept test file before removing redundant test files — tests/
+- Dependency split (`requirements.txt` vs `requirements-tools.txt`) — keeping CLI/OpenCV/Pillow libraries out of the API container so production stays minimal — requirements.txt, requirements-tools.txt
+- Docker image size optimization — dropping unused Python packages and OS libs (`libgl1`, `libglib2.0-0`) shrank `clothmate-fastapi` from `887MB` (`222MB` content) to `322MB` (`75.9MB` content) — Dockerfile.fastapi
 
 ## Questions I should be able to answer
 1. Why does the bank card give scale? What goes wrong if the card is tilted?

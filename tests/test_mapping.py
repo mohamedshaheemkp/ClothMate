@@ -105,4 +105,34 @@ def test_low_resolution_adds_a_warning():
 def test_large_garment_with_a_card_adds_a_warning():
     result = measure_garment(SPEC, EASE, CARD_PX, POINTS_PX)
     assert any("Large garment" in w for w in result["warnings"])
-    
+
+
+def test_bow_tie_corner_order_is_rejected():
+    bad = [CARD_PX[0], CARD_PX[2], CARD_PX[1], CARD_PX[3]]
+    pts = {p["name"]: (500, 500) for p in SPEC["points"]}
+    with pytest.raises(ValueError):
+        measure_garment(SPEC, EASE, bad, pts)
+
+
+def test_missing_required_point_is_rejected():
+    with pytest.raises(ValueError):
+        measure_garment(SPEC, EASE, CARD_PX, {})
+
+
+def test_unknown_point_is_rejected():
+    pts = {"not_a_point": (1, 1)}
+    with pytest.raises(ValueError):
+        measure_garment(SPEC, EASE, CARD_PX, pts)
+
+
+def test_two_points_on_top_of_each_other_are_rejected():
+    pts = {p["name"]: (1000, 1000) for p in SPEC["points"] if p["required"]}
+    with pytest.raises(ValueError):
+        measure_garment(SPEC, EASE, CARD_PX, pts)
+
+
+def test_tiny_reference_is_rejected():
+    tiny = [(0, 0), (5, 0), (5, 3), (0, 3)]
+    pts = {p["name"]: (100, 100) for p in SPEC["points"] if p["required"]}
+    with pytest.raises(ValueError):
+        measure_garment(SPEC, EASE, tiny, pts)

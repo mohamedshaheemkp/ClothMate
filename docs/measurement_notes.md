@@ -36,7 +36,7 @@
 | Inseam | Crotch seam down to inner hem | 2 | crotch to hem_inner | inner leg length |
 | Front rise | Crotch seam up to centre front waistband | 2 | crotch to waistband_center | vertical rise |
 
-*Status: Implemented in `specs/mens_pants.json`, `specs/womens_pants.json`, `specs/mens_trousers.json`, `specs/womens_trousers.json`, `specs/mens_shorts.json`, `specs/womens_shorts.json`, `specs/womens_leggings.json`.*
+*Status: Pants, trousers, and shorts are covered by `specs/mens_trousers.json`, `specs/womens_trousers.json`, `specs/mens_shorts.json`, `specs/womens_shorts.json`, and `specs/womens_leggings.json`.*
 
 ## Notes and open items
 - **A. Length convention mismatch.** Tailors measure length from the centre of the shoulder. The spec uses the neck-shoulder (high point) point, which is what is visible on a flat garment. Ask the leader which convention the company's size charts use; the difference is a few cm and changes accuracy numbers.

@@ -2,7 +2,7 @@
 _Update checkboxes at the end of every session._
 
 ## Done (as of 2026-11-19)
-- [x] Phase 0: geometry core + tests (62 Python tests passing)
+- [x] Phase 0: geometry core + tests (52 Python tests passing after cleanup test merge)
 - [x] Python API: validation, scale, homography, API-key, size limit, safe errors
 - [x] Photo-points -> garment/body measurement mapping
 - [x] Spring Boot skeleton + DB health + /measure forwarding + save to PostgreSQL
@@ -16,7 +16,7 @@ _Update checkboxes at the end of every session._
 - [x] Phase 2: Shoulder error resolution (chord vs. arc analysis documented)
 - [x] Phase 3: Session history UI tab in Angular connected to `GET /api/sessions`
 - [x] Phase 3: Full 4-tier Docker compose containerization (`Dockerfile.fastapi`, `backend-springboot/Dockerfile`, `clothmate-web/Dockerfile`, `docker-compose.yml`)
-- [x] Phase 3: Tailor measurement notes (`Measurement notes`, `specs/ease_defaults.json`)
+- [x] Phase 3: Tailor measurement notes (`docs/measurement_notes.md`, `specs/ease_defaults.json`)
 - [x] Phase 3: Integration architecture guide (`docs/integration.md`)
 
 ## NOW (Next immediate focus)
@@ -32,7 +32,7 @@ _Update checkboxes at the end of every session._
 
 ## Deliverables for the team leader
 - [x] Accuracy report (`docs/accuracy_report.md`) & CSV (`docs/accuracy_benchmark.csv`)
-- [x] Tailor mapping doc (`Measurement notes` & `specs/ease_defaults.json`)
+- [x] Tailor mapping doc (`docs/measurement_notes.md` & `specs/ease_defaults.json`)
 - [x] Integration plan + architecture (`docs/integration.md`)
 - [x] Working demo (Angular + Spring Boot + FastAPI + PostgreSQL)
 - [x] Progress update note (`docs/leader_update.md`)

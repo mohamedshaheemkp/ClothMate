@@ -1,42 +1,33 @@
 # Run the full demo (4 parts)
 
-You need: Docker Desktop (or a local PostgreSQL), Python 3.12+, Java 17+ with Maven, Node 20+ with Angular CLI.
+You only need **Docker Desktop**.
 
-## 1. Database + measurement service (Docker)
+## 1. Start the full 4-tier stack
 From the repo root:
-    docker compose up -d --build
-Check: http://localhost:8000/health shows {"status":"ok",...}
-(No Docker? Install PostgreSQL, create DB/user "clothmate", run db/schema.sql, then start the Python
-service manually: PowerShell `$env:CLOTHMATE_ENV="dev"; uvicorn api.main:app --port 8000`.)
+```powershell
+docker compose up -d --build
+```
+Check all 4 services:
+- **Angular UI:** http://localhost:4200
+- **Spring Boot health:** http://localhost:8080/api/health (`{"status":"ok",...}`)
+- **FastAPI health:** http://localhost:8000/health (`{"status":"ok","garments":14}`)
+- **PostgreSQL:** `localhost:5432` (internal DB `clothmate`)
 
-## 2. Spring Boot backend
-    cd backend-springboot
-    mvn spring-boot:run
-Check: http://localhost:8080/api/garments lists 14 garments.
+Running `tools/` locally: `pip install -r requirements-tools.txt` (`measure_photo.py` also needs `tkinter`).
 
-## 3. Angular frontend
-Create the app once:
-    ng new clothmate-web --routing=false --style=css --ssr=false
-    cd clothmate-web
-Copy from ../frontend-angular into clothmate-web/src/app/:
-    measure.component.ts, app.component.ts (replace), app.config.ts (replace)
-Copy proxy.conf.json into clothmate-web/ (next to package.json). If your generated app has
-src/app/app.ts instead of app.component.ts, keep that file name and just import MeasureComponent there.
-Run:
-    ng serve --proxy-config proxy.conf.json
-Open http://localhost:4200
+## 2. Demo flow
+1. Open http://localhost:4200.
+2. Choose a garment (`14` types: 6 men's, 8 women's) and load a photo (stays in browser).
+3. Click the 4 card corners (top-left, top-right, bottom-right, bottom-left; the LONG edge is "top") or use 1-click card snap.
+4. Click each garment point using the blueprint guide (or try Auto-Predict and adjust pins), then click Calculate.
+5. Check results and open the **Session History** tab (stored via `/api/sessions` in PostgreSQL).
 
-## 4. Demo flow
-Choose a garment -> choose the photo -> click the 4 card corners (top-left, top-right, bottom-right,
-bottom-left; the LONG edge is "top") -> click each garment point -> Calculate.
-The result appears and is saved: http://localhost:8080/api/sessions shows the saved sessions.
+## 3. Photo tips for a good demo
+Garment flat on a plain contrasting surface, card next to it (not on it), camera straight above, whole garment and card visible, high resolution.
 
-## Photo tips for a good demo
-Garment flat on a plain contrasting surface, card next to it (not on it), camera straight above,
-whole garment and card visible, high resolution.
-
-## If something fails
-- "Cannot reach the backend": Spring Boot is not running, or you forgot --proxy-config.
-- 502 "not reachable": the Python service is down. 502 "misconfigured": API key mismatch.
-- Spring Boot cannot connect to DB: check docker compose is up and port 5432 is free.
-- 422 messages from the service are readable (wrong corner order, points too close, etc.).
+## 4. If something fails
+- **Docker build or startup fails:** Ensure Docker Desktop is running, then run `docker compose up -d --build --force-recreate` and `docker ps`.
+- **UI cannot reach backend:** Check `clothmate-backend` is up and http://localhost:8080/api/health responds.
+- **502 "not reachable" or "misconfigured":** `clothmate-fastapi` is down, or `CLOTHMATE_API_KEY` differs between Spring Boot and FastAPI.
+- **Spring Boot cannot connect to DB:** Verify `clothmate-db` shows `(healthy)` in `docker ps`.
+- **422 validation errors:** Messages explain the issue (wrong corner order, points too close, missing required points, etc.).

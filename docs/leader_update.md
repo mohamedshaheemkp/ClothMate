@@ -4,6 +4,8 @@
 **Status:** In Progress — Validated on one garment, broader test in progress  
 **Branch:** `main`
 
+> **Benchmark Scope Note:** These figures come from hand-placed landmarks and fixed card positions on 8 dataset photos; they measure the geometry, not the automatic detection (auto-detect accuracy is not yet evaluated).
+
 ---
 
 ## 1. Executive Summary

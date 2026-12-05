@@ -1,50 +1,79 @@
 # HANDOFF — the baton between Claude and Antigravity
 _Rewrite this ENTIRE file at the end of every session._
 
-**Last session:** 2026-11-29 by Antigravity
-**Last known good state:** 2026-11-19 (last full test/build verification; no application code changed since commit `1d2db6e`)
+**Last session:** 2026-12-05 by Antigravity
+**Last known good state:** 2026-12-05 (Repo cleanup Batches 1–5 complete on branch `cleanup`, `52 passed` in Docker pytest, `clothmate-fastapi` `322MB`, 4-tier Docker Compose stack healthy)
 
 ## Repo state
-- Branch: `main` (clean working tree; **ahead of `origin/main` (`fb106b8`)** — local commits from `a244d92` through this handoff are not pushed to GitHub yet)
-- Remote (`origin`): `https://github.com/mohamedshaheemkp/ClothMate.git` (verified `origin/main` is at `fb106b8` via `git ls-remote origin`; no remote divergence, so **do not `git pull`**, just fast-forward push)
-- Latest code/docs commit before this handoff: `1d2db6e` ("docs(specs): refine landmark instructions and measurement terms to plain tailoring language")
-- **Environment & tests on this machine (checked 2026-11-29):**
-  - **Not re-run today:** Local `venv/` and `clothmate-web/node_modules/` do not exist on this machine; `python` points to the WindowsApps stub, and `java`, `node`, `npm`, `mvn` are not in `PATH`.
-  - **Docker:** `docker.exe` is installed (`C:\Program Files\Docker\Docker\resources\bin\docker.exe`), but Docker Desktop engine is **stopped** (`dockerDesktopLinuxEngine` pipe not found).
-- **Last verified test/build results (2026-11-19, prior to `af23fba`/`1d2db6e`):**
-  - Python tests: **62 passed** (`python -m pytest`, venv active, in 1.06s)
-  - Spring Boot: **BUILD SUCCESS** (`mvnw test-compile` in 2.78s)
-  - Angular tests: **2 passed** (`npx ng test --no-watch` in `clothmate-web/`, in 447ms)
-  - Angular build: `npm run build` completed with **0 errors, 0 warnings** (main bundle 317.53 kB)
+- **Active branch:** `cleanup` (NOT merged, NOT pushed). `main` = `origin/main` = `8f50761`. Tag `pre-cleanup` = `18b9dd5`.
+- **Untracked files in repo root (left alone for user):** `clothmate_visual_plan.html`, `leader_visual_overview.md`.
+- **Commits on `cleanup`:**
+  - `docs(cleanup): batch 5b - root README and handoff` (this commit)
+  - `997e066` — `docs(cleanup): batch 5a - fix counts, run guide, measurement notes, integration`
+  - `bac31c9` — `docs: handoff 2026-12-05`
+  - `378e6fe` — `chore(cleanup): batch 4 - split tool-only dependencies out of API requirements`
+  - `00810ab` — `docs(cleanup): log batch 3b, 3d, 3e findings in DECISIONS and HANDOFF`
+  - `1be0347` — `test(cleanup): batch 3c - merge unique assertions, remove overlapping test files`
+  - `13060b0` — `chore(cleanup): batch 3a - remove unused Phase 0 geometry and units modules`
+  - `783bbe2` — `docs: handoff 2026-12-03`
+  - `efc89a5` — `chore(cleanup): batch 2 - move notes, request example and old plan into docs/`
+  - `dd96392` — `chore(cleanup): batch 1 - remove stray notes, trim empty pom tags, stub web README`
+  - `14d41e4` — `docs: record cleanup baseline (62 tests, 14 garments)`
+  - `18b9dd5` — `fix(build): align Java 21 and Node 24 so docker compose builds`
+- **Environment on this machine:**
+  - **Docker Desktop:** Running (`docker compose up -d --build` for the 4-tier stack; `python:3.12-slim` for pytest).
+  - **Host PATH:** No local Python `venv/`, Java, Node, or Maven on PATH — do not run `npm install`, `pip install`, or `mvn` on the host.
+
+## Cleanup baseline vs. Final cleanup numbers
+| Metric | Baseline (`18b9dd5`) | Final (`cleanup` Batch 5) | Notes |
+|---|---|---|---|
+| Python pytest (Docker) | `62 passed, 1 warning` | `52 passed, 1 warning` | `-7` unused Phase 0 `geometry`/`units`, `-3` net merged overlapping tests |
+| Garment specs | `14` (`6` men's, `8` women's) | `14` (`6` men's, `8` women's) | Verified via `/health` (`garments: 14`) |
+| `clothmate-fastapi` image | `887MB` (`222MB` content) | `322MB` (`75.9MB` content) | Removed `pillow`, `opencv-python-headless`, `libgl1`, `libglib2.0-0` |
+| Stack containers | `4 / 4` Up (`db` healthy) | `4 / 4` Up (`db` healthy) | Ports `:4200`, `:8080`, `:8000`, `:5432` |
 
 ## Done across recent sessions
-1. **Session 2026-11-29 (GitHub sync check, environment audit & handoff refresh):**
-   - Confirmed `origin` already points to `https://github.com/mohamedshaheemkp/ClothMate.git` and `origin/main` is strictly behind local `main` (`fb106b8` vs `1d2db6e`), so no `git pull` is needed.
-   - Tested non-interactive `git push -u origin main`; blocked on missing cached GitHub credentials (`fatal: Cannot prompt because user interactivity has been disabled`). User needs to run `git push -u origin main` interactively to complete GitHub sign-in.
-   - Audited local machine prerequisites: Docker Desktop is installed (currently stopped); Python (`venv`), Java, and Node/npm are not installed/on `PATH` yet.
-   - Updated this `docs/HANDOFF.md` (previously stale at commit `ae33210` with old uncommitted-file notes).
-2. **Prior completed work (2026-11-19, commits `a244d92`..`1d2db6e`):**
-   - Fixed two-tone card recognition bug in `tools/test_dataset_auto_measure.py` (full $8.56\text{ cm} \times 5.40\text{ cm}$ card rectangle) and updated `docs/accuracy_benchmark.csv` and `docs/accuracy_report.md` (MAE $0.43\text{ cm}$, $>99\%$ accuracy; shoulder chord vs 3D arc documented).
-   - Completed Phase 3: Angular session history tab (`/api/sessions`), `ease_cm` DB persistence in `MeasurementStore.java`, 4-tier `docker-compose.yml` (`db`, `fastapi`, `backend`, `web`), and plain tailoring wording updates in garment specs and `garment-guide.component.ts`.
+1. **Batch 1 (`dd96392`):** Deleted stray files (`prompt.md`, `flow.md`, `chat-understanding.txt`, `run guide.txt`), trimmed empty tags in `backend-springboot/pom.xml`, stubbed `clothmate-web/README.md`.
+2. **Batch 2 (`efc89a5`):** Moved `docs/measurement_notes.md`, `docs/examples/request.json`, and `docs/archive/VISUAL_PLAN.md` (with `> ARCHIVED` banner); updated `docs/PLAN.md` live links.
+3. **Batch 3 (`13060b0`, `1be0347`, `00810ab`):** Removed unused Phase 0 `core/geometry.py` & `core/units.py` (+7 tests); merged 9 unique assertions into `test_api_basic.py`, `test_api_measure.py`, and `test_mapping.py` before removing `test_api.py` & `test_homography_mapping.py`; logged 3b/3d/3e in `docs/DECISIONS.md`.
+4. **Batch 4 (`378e6fe`):** Split tool-only deps (`pillow`, `opencv-python-headless`) into `requirements-tools.txt`, removed `libgl1`/`libglib2.0-0` from `Dockerfile.fastapi`, updated `AGENTS.md` & `docs/run_demo.md`.
+5. **Batch 5 (`997e066`, `batch 5b`):** Refreshed `docs/measurement_notes.md`, `docs/PLAN.md`, `docs/PROJECT_CONTEXT.md`, `docs/run_demo.md`, `docs/integration.md`, `docs/accuracy_report.md` (scope note), `docs/leader_update.md` (scope note), `docs/LEARNING_LOG.md`, and created root `README.md`.
 
 ## Half-finished (exact place I stopped)
-- **GitHub push:** Local commits (`a244d92`..`1d2db6e` + this handoff commit) still need to be pushed to `origin/main` via an interactive terminal (`git push -u origin main`).
-- **Project setup on this machine:** Waiting for the user to start Docker Desktop (`docker compose up -d --build` for the 4-tier stack), and optionally install Python + Java 21 + Node 20 if local non-Docker test/dev runs are needed.
+- **Repo cleanup is finished on branch `cleanup`.** Ready for user to merge `cleanup -> main`, push to `origin/main`, and start `feature/auto-card`.
 
-## NEXT STEP (one thing, concrete)
-1. In PowerShell, push local commits to GitHub (complete the sign-in prompt if shown):
-   `git push -u origin main`
-2. Start **Docker Desktop**, then build and start the 4-tier stack to complete **M1** in `docs/PLAN.md` (`docker compose up -d --build`), verify all 4 containers + live UI at `http://localhost:4200`, and review `docs/leader_update.md` (**M2**).
+## Feature plan after cleanup (`feature/auto-card` — needs user approval before coding)
+- **UX flow:** `Manual | Auto` toggle. Auto = (1) detect card, (2) user confirms/drags corners (gate), (3) find garment outline & place points, (4) user adjusts.
+- **Phase 1:** Python + OpenCV card detector, scored on the 8 dataset photos (answer key = `KNOWN_CARD_BOUNDS` in `tools/test_dataset_auto_measure.py`).
+- **Phase 2:** App wiring; browser (`OpenCV.js`) vs backend upload still undecided (leader sign-off needed).
+- **Phase 3:** Garment outline (GrabCut with user box first), landmarks from shape.
+- **Small items:** Scale-sanity check, A4 reference dropdown.
+- **Why auto currently fails:** `clothmate-web/src/app/card-detector.service.ts` uses colour similarity + axis-aligned bounding box (two-tone card gets half height, blue polo confuses it, tilt breaks it); `autoScanCard` probes 4 fixed spots. `core/landmarks.py` places pins at fixed image fractions and does not look at the garment.
 
-## Open questions
-- Does the user want **Docker-only** setup (`docker compose up -d --build`) for running/demoing the app, or **both Docker + local Python (`venv`), Java 21, and Node 20** for running `pytest` / `mvnw` / `ng test` directly on Windows?
+## Found, not fixed (out of scope for repo cleanup)
+- Secrets in `docker-compose.yml` and `application.properties` (move to `.env` later)
+- `confidence=0.88` hard-coded constant in `api/main.py`
+- No A4 reference dropdown
+- No scale-sanity check (wrong polo calibration gave `162 cm` length)
+- Label overlap in garment guide (`clothmate-web/src/app/garment-guide.component.ts`)
+- Wrong demo session (`sessions=1`) saved in PostgreSQL DB
+- `StarletteDeprecationWarning` (`httpx` with `starlette.testclient`) in `pytest`
+- `pip-freeze` leftovers in `requirements.txt` (`iniconfig`, `pluggy`, `Pygments`, `opentelemetry-api`, `colorama`)
+- Dress branches never run (`core/landmarks.py` & `garment-guide.component.ts`; `specs/womens_dress.json` has `"category": "top"`)
+- `tools/test_dataset_auto_measure.py:238` passes `str` (`spec_id`) to `predict_landmarks`, which expects a spec `dict` (`AttributeError` on unknown images)
+- Empty `app.routes.ts` / unused `provideRouter` / redundant `standalone: true` in `measure.component.ts` (kept intentionally: `ng test` cannot run locally and login phase needs router)
+- `docs/accuracy_report.md` uses hand-placed landmarks and fixed card boxes (measures geometry maths, not auto-detect)
+
+## Needs user decision
+- **Accuracy docs contradiction:** `docs/leader_update.md` says `"Validated on one garment"` (`blue polo`), while `docs/accuracy_report.md` lists 8 garments (`GARMENT-01`..`GARMENT-08`). User must confirm whether garments `02–08` were really tape-measured before updating wording.
+- **Untracked files in repo root:** Decide whether to keep, move, or delete `clothmate_visual_plan.html` and `leader_visual_overview.md`.
+- **Next feature (`feature/auto-card`):** Approve the Phase 1–3 plan above before coding after merging `cleanup -> main`.
 
 ## New concepts learned
-- No new codebase concepts added on 2026-11-29 (session covered git remote verification, non-interactive credential prompts, and container vs. local runtime prerequisites; see `docs/LEARNING_LOG.md` for existing entries).
+- Added to `docs/LEARNING_LOG.md`: `git branch` + `git tag` safety net, dead-code evidence with `git grep`, merge-before-delete for overlapping tests, dependency split (`requirements.txt` vs `requirements-tools.txt`), and Docker image size reduction (`887MB` → `322MB`).
 
 ## How to resume (commands)
-1. Push local commits to GitHub (interactive auth): `git push -u origin main`
-2. Start Docker Desktop, then run the full 4-tier stack: `docker compose up -d --build`
-3. Check running containers: `docker ps`
-4. (If local dev tools are installed later) Python tests: `.\venv\Scripts\python -m pytest`
-5. (If local dev tools are installed later) Angular tests: `cd clothmate-web; npx ng test --no-watch`
+1. Confirm branch and working tree: `git status; git log --oneline -5`
+2. Run Python tests in Docker: `docker run --rm -v "${PWD}:/app" -w /app python:3.12-slim sh -c "pip install -q -r requirements.txt -r requirements-dev.txt && python -m pytest -q"`
+3. Rebuild and verify stack: `docker compose up -d --build; docker ps`
+4. Verify health endpoints: `http://localhost:8000/health` (`garments: 14`) and `http://localhost:8080/api/health` (`status: ok`)

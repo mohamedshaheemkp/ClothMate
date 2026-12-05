@@ -33,6 +33,7 @@ Angular (clothmate-web) -> Spring Boot (:8080) -> Python FastAPI (:8000) -> Post
 ## 4. Commands (Windows / PowerShell)
 - Python tests:  `python -m pytest`   (pytest.ini has `pythonpath = .`)
 - Python API:    run on port 8000, needs `CLOTHMATE_API_KEY` (`CLOTHMATE_ENV=dev` = dev mode)
+- Running tools/ locally: `pip install -r requirements-tools.txt` (`measure_photo.py` also needs `tkinter`).
 - Spring:        port 8080, same `CLOTHMATE_API_KEY`
 - Database:      `docker compose up -d` (PostgreSQL)
 - Angular:       from `clothmate-web/`: `npm install`, then `ng serve`
