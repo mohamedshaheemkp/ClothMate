@@ -2,7 +2,13 @@
 _Rewrite this ENTIRE file at the end of every session._
 
 **Last session:** 2026-12-06 by Antigravity
-**Last known good state:** 2026-12-06 (Phase 1 card detector prototype baseline committed on `feature/auto-card`; `52 passed, 1 skipped, 1 warning` in standard Docker `pytest`; `5 passed` synthetic OpenCV tests; `1/8` on dataset)
+**Last known good state:** 2026-12-06 (Phase 1 `1/8` baseline @ `20037ce` intact; `52 passed, 1 skipped, 1 warning` in standard Docker `pytest`; GarmentIQ throwaway trial completed outside repo)
+- **Trial pointer (`..\clothmate-trials\garmentiq\TRIAL_REPORT.md`):**
+  1. Default GarmentIQ (`20.68 s/img` CPU, `3.26 GB` container): `3/8` classes right (`EXIF=3` made 4 t-shirts upside-down), `8/8` clean BiRefNet masks (card excluded), `3/8` usable landmarks (pixels only, missing trousers thigh/knee/inner-hem).
+  2. With EXIF-aligned BiRefNet mask in `card_detect_prototype.py`: numeric score stays `1/8` (`1/7` excl. `white print.jpg`), **4/8 visual hits** (all 4 t-shirts), `4/8` still return no candidate.
+  3. Answer-key audit (`..\clothmate-trials\garmentiq\key_audit\`): **ASSUMPTION** — `KNOWN_CARD_BOUNDS` looks shifted/oversized on 3 t-shirts (`113247` `~76 px`, `white print` `~71 px`, `113307` `~19 px` + oversized) while `blue polo` aligns (`IoU 0.899`).
+  4. **EXIF bug:** `garmentiq` calls `PIL.Image.open()` without `exif_transpose()`, rotating masks 180° relative to `cv2.imread()` on `EXIF=3` photos.
+  5. **Open questions for leader:** licensing/trademark, browser vs server privacy, landmark spec gaps, scale source.
 
 ## Repo state
 - **Active branch:** `feature/auto-card` (branched from `6c17534`; NOT pushed).
@@ -22,15 +28,15 @@ _Rewrite this ENTIRE file at the end of every session._
   - Other 7 photos (`lines shirt.jpg`, `black pant.jpg`, `line jeans.jpg`, `IMG_20261016_113247.jpg`, `IMG_20261016_113307.jpg`, `white print.jpg`, `black trouser.jpg`): `Conf 0.00`, `IoU 0.000`, `Err inf` (**FAIL** — `no valid card candidate found (click manually)`).
 
 ## Done in this session
-1. **Phase 1 Option A committed (`feat(auto-card): phase 1 - card detector prototype and evaluation (1/8 baseline)`):**
-   - Committed `tools/card_detect_prototype.py` and `tests/test_card_detect.py` (no changes to `api/`, `core/`, `clothmate-web/`, or `backend-springboot/`).
-   - Logged baseline `1/8` results, root failure causes (faint white-on-cream card edge breaking Canny contours; `estimate_garment_mask` hole-fill swallowing cards near sleeves / between pant legs), and the browser (`OpenCV.js`) vs backend upload open question in `docs/DECISIONS.md`.
+1. **GarmentIQ throwaway trial completed outside repo (`..\clothmate-trials\garmentiq\TRIAL_REPORT.md`):**
+   - Built isolated Docker image (`clothmate-garmentiq-trial:latest`, `3.26 GB`), benchmarked 8 dataset photos, inventoried landmarks vs all 14 `specs/*.json`, tested EXIF-aligned BiRefNet masks with `tools/card_detect_prototype.py`, and generated full-res key-audit overlays in `..\clothmate-trials\garmentiq\key_audit\`.
+   - Zero changes to `api/`, `core/`, `clothmate-web/`, `backend-springboot/`, `specs/`, or `KNOWN_CARD_BOUNDS`.
 
 ## Half-finished (exact place I stopped)
-- **Next up: Step 2 of the GarmentIQ throwaway trial** (outside the repo at `..\clothmate-trials\garmentiq`) to test whether GarmentIQ's BiRefNet garment mask improves our card detector and evaluate GarmentIQ's classification + DeepFashion2 landmarks honestly for the team leader.
+- Trial report (`TRIAL_REPORT.md`) and full-res `key_audit/` overlays are ready for user & team-leader review.
 
 ## NEXT STEP (one thing, concrete)
-1. Run **Step 2**: create `..\clothmate-trials\garmentiq` (outside `Clothmate/`), build its Docker image (`python:3.12-slim` + CPU-only `torch` + `garmentiq` + `opencv-python-headless`), mount `dataset/images` read-only at `/data`, and download `hrnet.pth`, `tiny_vit_inditex_finetuned.pt`, and BiRefNet `model.safetensors` into `/out/models`.
+1. User visually inspects `..\clothmate-trials\garmentiq\key_audit\*_key_audit.jpg` to confirm the 3 suspected `KNOWN_CARD_BOUNDS` entries (`113247`, `113307`, `white print`), and leader decides browser (`OpenCV.js`) vs server upload + GarmentIQ licensing before Phase 2.
 
 ## Found, not fixed (out of scope for Phase 1)
 - Secrets in `docker-compose.yml` and `application.properties` (move to `.env` later)
@@ -43,7 +49,7 @@ _Rewrite this ENTIRE file at the end of every session._
 - `pip-freeze` leftovers in `requirements.txt` (`iniconfig`, `pluggy`, `Pygments`, `opentelemetry-api`, `colorama`)
 - Dress branches never run (`core/landmarks.py` & `garment-guide.component.ts`; `specs/womens_dress.json` has `"category": "top"`)
 - `tools/test_dataset_auto_measure.py:238` passes `str` (`spec_id`) to `predict_landmarks`, which expects a spec `dict` (`AttributeError` on unknown images)
-- `KNOWN_CARD_BOUNDS["white print.jpg"]` `(570, 280, 220, 140)` in `tools/test_dataset_auto_measure.py:34` is shifted upward above the physical card
+- `KNOWN_CARD_BOUNDS` in `tools/test_dataset_auto_measure.py:23-35` is suspected shifted/oversized on `white print.jpg` (`~71 px`), `IMG_20261016_113247.jpg` (`~76 px`), and `IMG_20261016_113307.jpg` (`~19 px` + oversized) (`ASSUMPTION` pending user review of `key_audit/`)
 - Empty `app.routes.ts` / unused `provideRouter` / redundant `standalone: true` in `measure.component.ts` (kept intentionally: `ng test` cannot run locally and login phase needs router)
 - `docs/accuracy_report.md` uses hand-placed landmarks and fixed card boxes (measures geometry maths, not auto-detect)
 
