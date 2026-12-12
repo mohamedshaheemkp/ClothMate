@@ -123,6 +123,9 @@ const CARD_STEPS: Step[] = [
         @if (error()) {
           <p class="error-box">{{ error() }}</p>
         }
+        @if (hint()) {
+          <p class="hint-box">{{ hint() }}</p>
+        }
 
         @if (steps().length && hasImage()) {
           <div class="instruction-box">
@@ -568,6 +571,15 @@ const CARD_STEPS: Step[] = [
       border-radius: 4px;
       border: 1px solid #ffcdd2;
     }
+    .hint-box {
+      color: #1e40af;
+      background: #eff6ff;
+      padding: 8px 12px;
+      border-radius: 4px;
+      border: 1px solid #bfdbfe;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
     .warn-text {
       color: #f57c00;
       margin-top: 8px;
@@ -588,6 +600,7 @@ export class MeasureComponent {
   hasImage = signal(false);
   busy = signal(false);
   error = signal('');
+  hint = signal('');
   result = signal<MeasureResult | null>(null);
 
   cardSnapMode = signal(true);
@@ -669,16 +682,36 @@ export class MeasureComponent {
     this.error.set('');
 
     const c = this.clicks();
-    const payload = {
+    const hasCard = !!(c['card:top_left'] && c['card:top_right'] && c['card:bottom_right'] && c['card:bottom_left']);
+    const cardPayload = hasCard
+      ? {
+          top_left: c['card:top_left'],
+          top_right: c['card:top_right'],
+          bottom_right: c['card:bottom_right'],
+          bottom_left: c['card:bottom_left'],
+        }
+      : undefined;
+
+    let garmentBbox: { x_min: number; y_min: number; x_max: number; y_max: number } | undefined;
+    if (this.canvasRef) {
+      const ctx = this.canvasRef.nativeElement.getContext('2d');
+      if (ctx) {
+        garmentBbox =
+          this.cardDetector.estimateGarmentBbox(
+            ctx,
+            this.img.naturalWidth,
+            this.img.naturalHeight,
+            cardPayload
+          ) ?? undefined;
+      }
+    }
+
+    const payload: Record<string, unknown> = {
       garment_id: this.garmentId(),
       image_width: this.img.naturalWidth,
       image_height: this.img.naturalHeight,
-      card: {
-        top_left: c['card:top_left'] || { x: 0, y: 0 },
-        top_right: c['card:top_right'] || { x: 100, y: 0 },
-        bottom_right: c['card:bottom_right'] || { x: 100, y: 60 },
-        bottom_left: c['card:bottom_left'] || { x: 0, y: 60 },
-      },
+      ...(cardPayload ? { card: cardPayload } : {}),
+      ...(garmentBbox ? { garment_bbox: garmentBbox } : {}),
     };
 
     this.http.post<{ garment_id: string; points: Record<string, XY>; confidence: number }>(
@@ -691,7 +724,11 @@ export class MeasureComponent {
           ...existing,
           ...res.points,
         }));
-        this.stepIndex.set(this.steps().length);
+        const confPct = Math.round((res.confidence ?? 0) * 100);
+        this.hint.set(
+          `Suggested starting points placed (confidence ${confPct}%). Drag the blue pins onto exact seams before clicking Calculate Measurements.`
+        );
+        this.stepIndex.set(hasCard ? this.steps().length : 0);
         this.redraw();
       },
       error: () => {
@@ -711,31 +748,17 @@ export class MeasureComponent {
       return;
     }
     this.error.set('');
+    this.hint.set('');
     const img = new Image();
     img.onload = () => {
       this.img = img;
       this.hasImage.set(true);
       this.result.set(null);
       this.resetClicks();
-      // Allow DOM to update before drawing & checking auto-scan
       setTimeout(() => {
         this.redraw();
-        if (this.canvasRef && this.cardSnapMode()) {
-          const ctx = this.canvasRef.nativeElement.getContext('2d');
-          if (ctx) {
-            const autoCorners = this.cardDetector.autoScanCard(ctx, img.naturalWidth, img.naturalHeight);
-            if (autoCorners) {
-              this.clicks.update((c) => ({
-                ...c,
-                'card:top_left': autoCorners.top_left,
-                'card:top_right': autoCorners.top_right,
-                'card:bottom_right': autoCorners.bottom_right,
-                'card:bottom_left': autoCorners.bottom_left,
-              }));
-              this.stepIndex.set(4);
-              this.redraw();
-            }
-          }
+        if (this.cardSnapMode()) {
+          this.hint.set('Photo loaded. Click once anywhere on the bank card to snap all 4 corners (or turn off 1-Click Card Snap to click corners manually).');
         }
       }, 50);
     };
@@ -856,9 +879,11 @@ export class MeasureComponent {
                 }));
                 // Advance past all 4 card steps directly to garment landmarks!
                 this.stepIndex.set(4);
+                this.hint.set('Card corners snapped (red outline). Drag any red corner if slightly off before continuing.');
                 this.redraw();
                 return;
               }
+              this.hint.set('Could not find a clear card rectangle at that click. Click closer to the card center, or turn off 1-Click Card Snap to click the 4 corners manually.');
             }
           }
 
@@ -896,6 +921,11 @@ export class MeasureComponent {
 
   submit() {
     const c = this.clicks();
+    if (!c['card:top_left'] || !c['card:top_right'] || !c['card:bottom_right'] || !c['card:bottom_left']) {
+      this.error.set('Please place all 4 bank card corners first.');
+      this.stepIndex.set(0);
+      return;
+    }
     const body = {
       garment_id: this.garmentId(),
       fit: this.fit,
@@ -920,7 +950,15 @@ export class MeasureComponent {
       error: (err) => {
         this.busy.set(false);
         const detail = err?.error?.detail;
-        this.error.set(typeof detail === 'string' ? detail : 'Measurement failed. Please check corner placements.');
+        if (typeof detail === 'string') {
+          this.error.set(detail);
+        } else if (Array.isArray(detail) && detail.length > 0 && typeof detail[0]?.msg === 'string') {
+          this.error.set(`Invalid input: ${detail[0].msg}`);
+        } else if (err?.status >= 500 || err?.status === 0) {
+          this.error.set('Server or database error while calculating/saving. Verify backend and database are running.');
+        } else {
+          this.error.set('Measurement failed. Please check corner placements.');
+        }
       },
     });
   }
@@ -928,6 +966,7 @@ export class MeasureComponent {
   private resetClicks() {
     this.clicks.set({});
     this.stepIndex.set(0);
+    this.hint.set('');
   }
 
   private redraw() {
@@ -948,7 +987,27 @@ export class MeasureComponent {
     ctx.lineWidth = Math.max(2, Math.round(r / 3));
     ctx.font = `bold ${Math.round(r * 2.5)}px sans-serif`;
 
-    for (const [key, p] of Object.entries(this.clicks())) {
+    // Draw the 4-sided red card outline so users immediately spot any card mis-snap
+    const allClicks = this.clicks();
+    const tl = allClicks['card:top_left'];
+    const tr = allClicks['card:top_right'];
+    const br = allClicks['card:bottom_right'];
+    const bl = allClicks['card:bottom_left'];
+    if (tl && tr && br && bl) {
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = Math.max(3, Math.round(r / 2));
+      ctx.beginPath();
+      ctx.moveTo(tl.x, tl.y);
+      ctx.lineTo(tr.x, tr.y);
+      ctx.lineTo(br.x, br.y);
+      ctx.lineTo(bl.x, bl.y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const [key, p] of Object.entries(allClicks)) {
       const isCard = key.startsWith('card:');
       const isBeingDragged = key === this.draggingKey;
 
