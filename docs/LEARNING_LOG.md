@@ -25,6 +25,10 @@ Format: concept — one-line plain explanation — where it is in the code
 - Merge-before-delete for overlapping tests — auditing assertions one by one and copying unique checks into the kept test file before removing redundant test files — tests/
 - Dependency split (`requirements.txt` vs `requirements-tools.txt`) — keeping CLI/OpenCV/Pillow libraries out of the API container so production stays minimal — requirements.txt, requirements-tools.txt
 - Docker image size optimization — dropping unused Python packages and OS libs (`libgl1`, `libglib2.0-0`) shrank `clothmate-fastapi` from `887MB` (`222MB` content) to `322MB` (`75.9MB` content) — Dockerfile.fastapi
+- Projective w-ratio & vanishing-line guard — checking the homogeneous divisor `w` at every garment point relative to the reference card so noisy corner clicks cannot silently stretch (`120.6 cm`) or flip measurements across the vanishing line — core/homography.py, core/mapping.py
+- Table-driven garment plausibility bounds — storing expected flat min/max cm ranges per dimension (with per-spec overrides for dresses, kurtas, and shorts) so unusual values warn instead of silently saving — core/mapping.py
+- Edge-perimeter card snap — scoring multi-channel border gradients around all 4 sides of a card box instead of single-color flood fill so two-tone cards (white top + dark blue bottom) snap cleanly without bleeding into floor tiles — clothmate-web/src/app/card-detector.service.ts
+- Lighting-plane subtraction + Otsu segmentation — fitting a 3-parameter plane `(a + b*x + c*y)` to border pixels before thresholding so uneven floor shadows do not swallow the garment bounding box — clothmate-web/src/app/card-detector.service.ts
 
 ## Questions I should be able to answer
 1. Why does the bank card give scale? What goes wrong if the card is tilted?
