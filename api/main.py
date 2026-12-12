@@ -142,9 +142,10 @@ def predict_points(req: PredictLandmarksRequest):
     )
 
     out_points = {name: Point(x=xy[0], y=xy[1]) for name, xy in predicted.items()}
+    has_bbox = bbox is not None
     return PredictLandmarksResponse(
         garment_id=req.garment_id,
         points=out_points,
-        confidence=0.88,
-        method="geometric_prior",
+        confidence=0.78 if has_bbox else 0.45,
+        method="bbox_prior" if has_bbox else "geometric_prior",
     )

@@ -136,3 +136,87 @@ def test_tiny_reference_is_rejected():
     pts = {p["name"]: (100, 100) for p in SPEC["points"] if p["required"]}
     with pytest.raises(ValueError):
         measure_garment(SPEC, EASE, tiny, pts)
+
+
+def test_noisy_tapered_card_warns_about_extreme_perspective():
+    # A 4 px top-vs-bottom taper on a small card looks tiny locally,
+    # but blows up scale far away at the hem (as seen in Step B).
+    tapered_card = [(623, 419), (801, 413), (803, 524), (629, 530)]
+    pts = {
+        "neck_shoulder": (1040, 630),
+        "hem_center": (1040, 2180),
+        "shoulder_left": (580, 680),
+        "shoulder_right": (1660, 680),
+        "chest_left": (590, 1150),
+        "chest_right": (1720, 1150),
+        "hem_left": (660, 2180),
+        "hem_right": (1780, 2180),
+    }
+    clean = measure_garment(SPEC, EASE, CARD_PX, POINTS_PX)
+    assert not any("Extreme perspective distortion" in w for w in clean["warnings"])
+
+    noisy = measure_garment(SPEC, EASE, tapered_card, pts)
+    assert any("Extreme perspective distortion" in w for w in noisy["warnings"])
+
+
+def test_vanishing_line_crossing_garment_is_rejected():
+    # Stronger taper puts the vanishing line between the card and the hem.
+    bad_card = [(623, 419), (801, 413), (788, 524), (640, 530)]
+    pts = {
+        "neck_shoulder": (1040, 630),
+        "hem_center": (1040, 2500),
+        "shoulder_left": (580, 680),
+        "shoulder_right": (1660, 680),
+        "chest_left": (590, 1150),
+        "chest_right": (1720, 1150),
+        "hem_left": (660, 2500),
+        "hem_right": (1780, 2500),
+    }
+    with pytest.raises(ValueError, match="projective flip"):
+        measure_garment(SPEC, EASE, bad_card, pts)
+
+
+def test_implausible_tshirt_length_adds_warning_while_dress_allows_it():
+    # 120 cm length is unusual for a men's t-shirt, but normal for a dress.
+    card = [straight(p, 10) for p in CARD_CM]
+    long_top_cm = dict(TSHIRT_CM, hem_center=(34, 128), hem_left=(14, 128), hem_right=(54, 128))
+    points = {n: straight(p, 10) for n, p in long_top_cm.items()}
+
+    tee_res = measure_garment(SPEC, EASE, card, points)
+    assert any("Unusual 'length'" in w for w in tee_res["warnings"])
+
+    dress_spec = SPECS["womens_dress"]
+    dress_pts = {
+        "shoulder_left": straight((10, 10), 10),
+        "shoulder_right": straight((50, 10), 10),
+        "neck_shoulder": straight((30, 8), 10),
+        "hem_center": straight((30, 128), 10),
+        "chest_left": straight((14, 25), 10),
+        "chest_right": straight((46, 25), 10),
+        "waist_left": straight((16, 45), 10),
+        "waist_right": straight((44, 45), 10),
+        "hip_left": straight((12, 65), 10),
+        "hip_right": straight((48, 65), 10),
+        "hem_left": straight((10, 128), 10),
+        "hem_right": straight((50, 128), 10),
+    }
+    dress_res = measure_garment(dress_spec, EASE, card, dress_pts)
+    assert not any("Unusual 'length'" in w for w in dress_res["warnings"])
+
+
+def test_shorts_short_inseam_does_not_trigger_trouser_warning():
+    card = [straight(p, 10) for p in CARD_CM]
+    shorts_pts = {
+        "waist_left": straight((15, 10), 10),
+        "waistband_center": straight((30, 10), 10),
+        "waist_right": straight((45, 10), 10),
+        "crotch": straight((30, 35), 10),
+        "hip_left": straight((12, 35), 10),
+        "hip_right": straight((48, 35), 10),
+        "thigh_outer": straight((12, 38), 10),
+        "thigh_inner": straight((29, 38), 10),
+        "hem_outer": straight((12, 48), 10),
+        "hem_inner": straight((28, 45), 10),
+    }
+    res = measure_garment(SPECS["mens_shorts"], EASE, card, shorts_pts)
+    assert not any("Unusual" in w for w in res["warnings"])

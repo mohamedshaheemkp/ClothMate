@@ -1,7 +1,7 @@
 """Turn clicked points into garment and tailor (body) measurements."""
 import math
 
-from core.homography import apply_homography, compute_homography
+from core.homography import apply_homography_with_w, compute_homography
 
 # Real size in cm of the reference object. The "top" edge (top_left ->
 # top_right) is always the LONG edge.
@@ -16,6 +16,50 @@ MAX_VALUE_CM = 300.0
 LOW_RES_CM_PER_PX = 0.08  # coarser than this: a 3 px click error ~ 0.24 cm
 TILT_WARN_RATIO = 1.15
 LARGE_GARMENT_CM = 70.0
+PERSPECTIVE_MIN_W_RATIO = 0.80  # warn if w drops <80% of card's w across garment
+PERSPECTIVE_MAX_W_RATIO = 1.25  # warn if w rises >125% of card's w across garment
+
+# Plausible flat garment dimensions in cm (used to warn on unusual scale/clicks).
+PLAUSIBLE_FLAT_CM = {
+    "shoulder": (25.0, 70.0),
+    "chest": (30.0, 85.0),
+    "bust": (30.0, 85.0),
+    "waist": (22.0, 85.0),
+    "above_waist": (22.0, 80.0),
+    "hip": (30.0, 90.0),
+    "hip_at_hem": (30.0, 90.0),
+    "hem_sweep": (30.0, 140.0),
+    "length": (40.0, 100.0),
+    "blouse_length": (25.0, 65.0),
+    "front_neck_depth": (5.0, 35.0),
+    "sleeve_length": (10.0, 85.0),
+    "arm_round": (10.0, 40.0),
+    "thigh": (15.0, 55.0),
+    "knee": (12.0, 45.0),
+    "bottom_opening": (10.0, 55.0),
+    "outseam": (30.0, 130.0),
+    "inseam": (45.0, 105.0),
+    "rise": (15.0, 50.0),
+}
+
+SPEC_PLAUSIBLE_OVERRIDES = {
+    "mens_tshirt": {"length": (40.0, 95.0)},
+    "mens_shirt": {"length": (40.0, 95.0)},
+    "mens_jacket": {"length": (40.0, 95.0)},
+    "womens_top": {"length": (35.0, 95.0)},
+    "mens_kurta": {"length": (60.0, 165.0)},
+    "womens_kurti": {"length": (55.0, 165.0)},
+    "womens_dress": {"length": (60.0, 165.0)},
+    "womens_skirt": {"length": (30.0, 130.0)},
+    "mens_shorts": {"outseam": (20.0, 70.0), "inseam": (4.0, 40.0)},
+    "womens_shorts": {"outseam": (20.0, 70.0), "inseam": (4.0, 40.0)},
+}
+
+
+def _plausible_range(spec_id, meas_name):
+    """Return (min_cm, max_cm) plausible flat range for a measurement, or None."""
+    overrides = SPEC_PLAUSIBLE_OVERRIDES.get(spec_id, {})
+    return overrides.get(meas_name, PLAUSIBLE_FLAT_CM.get(meas_name))
 
 
 def _dist(a, b):
@@ -88,9 +132,31 @@ def measure_garment(spec, ease_table, card_corners_px, points_px,
     # --- pixels -> centimetres on the table surface ----------------------
     plane_corners = [(0.0, 0.0), (ref_w, 0.0), (ref_w, ref_h), (0.0, ref_h)]
     h = compute_homography(card_corners_px, plane_corners)
-    cm_points = {name: apply_homography(h, xy) for name, xy in points_px.items()}
+    w_card = [apply_homography_with_w(h, xy)[1] for xy in card_corners_px]
+    w_sign = 1.0 if w_card[0] > 0 else -1.0
+    if not all(w * w_sign > 0 for w in w_card):
+        raise ValueError(
+            "Reference corners create an invalid perspective projection. "
+            "Check the 4 card corners")
+    w_card_mean = sum(w_card) / 4.0
+
+    cm_points = {}
+    w_ratios = []
+    for name, xy in points_px.items():
+        uv, w_pt = apply_homography_with_w(h, xy)
+        if w_pt * w_sign <= 0:
+            raise ValueError(
+                "Card corners cause a projective flip across the garment. "
+                "Re-click the 4 card corners carefully")
+        cm_points[name] = uv
+        w_ratios.append(w_pt / w_card_mean)
 
     warnings = []
+    if w_ratios and (min(w_ratios) < PERSPECTIVE_MIN_W_RATIO or max(w_ratios) > PERSPECTIVE_MAX_W_RATIO):
+        warnings.append(
+            "Extreme perspective distortion across the garment (possible noisy "
+            "card corners). Re-check the 4 card corners or take the photo more "
+            "directly from above.")
     cm_per_px = ref_w / max(top, bottom)
     if cm_per_px > LOW_RES_CM_PER_PX:
         warnings.append(
@@ -121,6 +187,13 @@ def measure_garment(spec, ease_table, card_corners_px, points_px,
             raise ValueError(
                 f"'{m['name']}' came out as {flat:.1f} cm, which is not "
                 "plausible. Check the clicked points")
+        bounds = _plausible_range(spec["id"], m["name"])
+        if bounds is not None and (flat < bounds[0] or flat > bounds[1]):
+            warnings.append(
+                f"Unusual '{m['name']}' ({flat:.1f} cm) for "
+                f"{spec.get('display_name', spec['id'])} "
+                f"(expected {bounds[0]:.0f}-{bounds[1]:.0f} cm). "
+                "Check the card scale or clicked points.")
         row = {
             "name": m["name"],
             "tailor_measure": m["tailor_measure"],

@@ -83,6 +83,9 @@ def predict_landmarks(
             "knee_inner": (cx - 0.06 * w, y_min + 0.65 * h),
             "hem_outer": (cx - 0.20 * w, y_min + 0.98 * h),
             "hem_inner": (cx - 0.07 * w, y_min + 0.98 * h),
+            "hem_left": (cx - 0.30 * w, y_min + 0.98 * h),
+            "hem_center": (cx, y_min + 0.99 * h),
+            "hem_right": (cx + 0.30 * w, y_min + 0.98 * h),
         }
     elif category == "dress":
         ratios = {
@@ -98,9 +101,9 @@ def predict_landmarks(
             "hem_right": (cx + 0.35 * w, y_min + 0.98 * h),
         }
     else:
-        # Tops (T-Shirt, Shirt, Kurta, Jacket, Blouse)
-        # In tops, sleeves extend out to x_min and x_max; torso spans ~50% in middle
-        torso_half_w = 0.20 * w
+        # Tops: short-sleeve tees/tops span less horizontal width than long-sleeve shirts/kurtas
+        short_sleeve_ids = {"mens_tshirt", "womens_top", "womens_blouse"}
+        torso_half_w = (0.27 if spec.get("id") in short_sleeve_ids else 0.20) * w
         ratios = {
             "neck_shoulder": (cx - 0.06 * w, y_min + 0.03 * h),
             "shoulder_left": (cx - torso_half_w * 1.15, y_min + 0.07 * h),
@@ -109,10 +112,17 @@ def predict_landmarks(
             "chest_right": (cx + torso_half_w * 1.05, y_min + 0.28 * h),
             "waist_left": (cx - torso_half_w * 0.95, y_min + 0.55 * h),
             "waist_right": (cx + torso_half_w * 0.95, y_min + 0.55 * h),
+            "hip_left": (cx - torso_half_w * 1.05, y_min + 0.72 * h),
+            "hip_right": (cx + torso_half_w * 1.05, y_min + 0.72 * h),
             "hem_left": (cx - torso_half_w * 1.02, y_min + 0.97 * h),
             "hem_center": (cx, y_min + 0.99 * h),
             "hem_right": (cx + torso_half_w * 1.02, y_min + 0.97 * h),
             "sleeve_end": (x_min + 0.02 * w, y_min + 0.38 * h),
+            "shoulder_mid": (cx - torso_half_w * 0.65, y_min + 0.05 * h),
+            "hem_below_shoulder_mid": (cx - torso_half_w * 0.65, y_min + 0.96 * h),
+            "neck_front_lowest": (cx, y_min + 0.22 * h),
+            "arm_a": (cx - torso_half_w * 1.05, y_min + 0.20 * h),
+            "arm_b": (cx - torso_half_w * 1.05, y_min + 0.36 * h),
         }
 
     for name in points_spec:

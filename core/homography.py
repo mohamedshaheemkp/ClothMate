@@ -49,10 +49,16 @@ def compute_homography(src, dst):
     return h / h[2, 2]
 
 
-def apply_homography(h, point):
-    """Convert one (x, y) point using matrix h."""
+def apply_homography_with_w(h, point):
+    """Convert one (x, y) point using matrix h, returning ((u, v), w)."""
     x, y = point
     vec = h @ np.array([x, y, 1.0])
     if abs(vec[2]) < 1e-12:
         raise ValueError("Point cannot be converted (degenerate position)")
-    return (float(vec[0] / vec[2]), float(vec[1] / vec[2]))
+    return (float(vec[0] / vec[2]), float(vec[1] / vec[2])), float(vec[2])
+
+
+def apply_homography(h, point):
+    """Convert one (x, y) point using matrix h."""
+    uv, _ = apply_homography_with_w(h, point)
+    return uv

@@ -2,10 +2,11 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from api.main import app
 from core.landmarks import predict_landmarks
+from core.mapping import measure_garment
 from core.specs import load_all_specs
 
 SPECS_DIR = Path(__file__).resolve().parent.parent / "specs"
-SPECS, _ = load_all_specs(SPECS_DIR)
+SPECS, EASE = load_all_specs(SPECS_DIR)
 
 
 def test_predict_landmarks_tshirt():
@@ -52,4 +53,21 @@ def test_predict_landmarks_api(monkeypatch):
     assert data["garment_id"] == "mens_shirt"
     assert "shoulder_left" in data["points"]
     assert "chest_left" in data["points"]
-    assert data["confidence"] > 0.8
+    assert data["method"] == "geometric_prior"
+    assert data["confidence"] < 0.65
+
+    payload["garment_bbox"] = {"x_min": 300, "y_min": 200, "x_max": 2600, "y_max": 1950}
+    res_bbox = client.post("/v1/predict-landmarks", json=payload)
+    assert res_bbox.status_code == 200
+    data_bbox = res_bbox.json()
+    assert data_bbox["method"] == "bbox_prior"
+    assert data_bbox["confidence"] >= 0.75
+
+
+def test_predict_landmarks_all_14_specs_measure_cleanly():
+    card = [(100.0, 100.0), (271.2, 100.0), (271.2, 208.0), (100.0, 208.0)]  # 20 px/cm
+    bbox = {"x_min": 400.0, "y_min": 200.0, "x_max": 1600.0, "y_max": 1600.0}
+    for spec in SPECS.values():
+        pts = predict_landmarks(spec, image_width=2000.0, image_height=2000.0, garment_bbox=bbox)
+        res = measure_garment(spec, EASE, card, pts)
+        assert len(res["measurements"]) > 0
