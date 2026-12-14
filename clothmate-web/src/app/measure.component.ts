@@ -41,6 +41,12 @@ interface MeasureResult {
   garment_id: string;
   fit: string;
   method?: string;
+  unit?: string;
+  capture_method?: string;
+  points_source?: 'user_confirmed' | 'suggested';
+  model_version?: string;
+  confidence?: number;
+  fallback_to_manual?: boolean;
   session_id: string;
   measurements: MeasurementRow[];
   warnings?: string[];
@@ -71,7 +77,7 @@ const CARD_STEPS: Step[] = [
       <div class="header-row">
         <div>
           <h2>ClothMate — Garment Measurement</h2>
-          <p class="subtitle">AI-assisted tailoring measurements from overhead photos</p>
+          <p class="subtitle">Semi-automatic tailoring measurements from overhead photos</p>
         </div>
         <div class="nav-tabs">
           <button
@@ -115,6 +121,14 @@ const CARD_STEPS: Step[] = [
           </label>
 
           <label>
+            <b>Unit:</b>
+            <select [ngModel]="displayUnit()" (ngModelChange)="displayUnit.set($event)">
+              <option value="cm">Centimetres (cm)</option>
+              <option value="inch">Inches (in)</option>
+            </select>
+          </label>
+
+          <label>
             <b>Photo (Kept 100% in your browser):</b>
             <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" />
           </label>
@@ -147,19 +161,25 @@ const CARD_STEPS: Step[] = [
                 <button
                   type="button"
                   class="btn-ai"
-                  (click)="autoDetectPoints()"
+                  (click)="suggestPoints()"
                   [disabled]="busy() || predictingLandmarks()"
-                  title="Use AI to predict and place all landmark pins automatically"
+                  title="Suggest starting landmark pins (drag pins to adjust)"
                 >
-                  {{ predictingLandmarks() ? '🤖 Detecting Points...' : '🤖 Auto-Detect Points' }}
+                  {{ predictingLandmarks() ? 'Suggesting Points...' : 'Suggest Points' }}
                 </button>
+                <span class="drag-hint">Drag pins to adjust</span>
               }
               @if (!s.required) {
                 <button class="btn-skip" (click)="skip()">Skip</button>
               }
             } @else {
               <span class="step-indicator">All points placed!</span>
-              <span class="drag-hint">💡 You can drag any pin to adjust its position.</span>
+              <span class="drag-hint">Drag pins to adjust</span>
+              @if (pointsSource() === 'suggested') {
+                <button type="button" class="btn-confirm" (click)="confirmPoints()">
+                  Confirm points
+                </button>
+              }
               <button class="btn-calculate" (click)="submit()" [disabled]="busy()">
                 {{ busy() ? 'Calculating...' : 'Calculate Measurements' }}
               </button>
@@ -200,25 +220,46 @@ const CARD_STEPS: Step[] = [
 
         @if (result(); as r) {
           <div class="results-card">
-            <h3>Calculated Measurements</h3>
+            <div class="results-header">
+              <h3>Calculated Measurements</h3>
+              <div class="results-meta">
+                @if (r.confidence != null) {
+                  <span class="badge" [class.low-conf-badge]="r.fallback_to_manual" [class.method-badge]="!r.fallback_to_manual">
+                    Confidence: {{ confidencePercent(r) }}%
+                  </span>
+                }
+                @if (r.points_source) {
+                  <span class="badge fit-badge">{{ r.points_source === 'suggested' ? 'Suggested (unconfirmed)' : 'User confirmed' }}</span>
+                }
+                @if (r.method) {
+                  <span class="badge method-badge">{{ r.method }}</span>
+                }
+              </div>
+            </div>
             <p class="session-badge">Saved Session ID: <code>{{ r.session_id }}</code></p>
+
+            @if (r.fallback_to_manual) {
+              <p class="warn-text">
+                Low confidence ({{ confidencePercent(r) }}%): please drag pins to adjust onto exact seams or re-check card corners, then calculate again.
+              </p>
+            }
 
             <table class="results-table">
               <thead>
                 <tr>
                   <th>Measurement</th>
-                  <th>Flat Garment (cm)</th>
-                  <th>Circumference (cm)</th>
-                  <th>Estimated Body (cm)</th>
+                  <th>Flat Garment ({{ unitLabel() }})</th>
+                  <th>Circumference ({{ unitLabel() }})</th>
+                  <th>Estimated Body ({{ unitLabel() }})</th>
                 </tr>
               </thead>
               <tbody>
                 @for (m of r.measurements; track m.name) {
                   <tr>
                     <td>{{ m.tailor_measure ?? m.name }}</td>
-                    <td>{{ m.flat_cm }} cm</td>
-                    <td>{{ m.garment_circumference_cm != null ? m.garment_circumference_cm + ' cm' : '-' }}</td>
-                    <td>{{ m.estimated_body_cm != null ? m.estimated_body_cm + ' cm' : '-' }}</td>
+                    <td>{{ formatMeasure(m.flat_cm) }}</td>
+                    <td>{{ formatMeasure(m.garment_circumference_cm) }}</td>
+                    <td>{{ formatMeasure(m.estimated_body_cm) }}</td>
                   </tr>
                 }
               </tbody>
@@ -450,6 +491,14 @@ const CARD_STEPS: Step[] = [
       background: #2e7d32;
       color: white;
     }
+    .btn-confirm {
+      background: #0284c7;
+      color: white;
+      font-weight: 600;
+    }
+    .btn-confirm:hover {
+      background: #0369a1;
+    }
     .btn-calculate:disabled {
       background: #a5d6a7;
       cursor: not-allowed;
@@ -543,6 +592,25 @@ const CARD_STEPS: Step[] = [
       border-radius: 6px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .results-header h3 {
+      margin: 0;
+    }
+    .results-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .low-conf-badge {
+      background: #fef3c7;
+      color: #b45309;
+    }
     .session-badge {
       font-size: 13px;
       color: #555;
@@ -606,6 +674,8 @@ export class MeasureComponent {
   cardSnapMode = signal(true);
   isCardStep = computed(() => !!this.currentStep()?.key.startsWith('card:'));
   predictingLandmarks = signal(false);
+  pointsSource = signal<'user_confirmed' | 'suggested'>('user_confirmed');
+  displayUnit = signal<'cm' | 'inch'>('cm');
 
   activeTab = signal<'measure' | 'history'>('measure');
   historySessions = signal<SessionHistoryItem[]>([]);
@@ -670,11 +740,16 @@ export class MeasureComponent {
     });
   }
 
+  confirmPoints() {
+    this.pointsSource.set('user_confirmed');
+    this.hint.set('Garment points confirmed. Click Calculate Measurements.');
+  }
+
   toggleCardSnap() {
     this.cardSnapMode.update((v) => !v);
   }
 
-  autoDetectPoints() {
+  suggestPoints() {
     if (!this.img || !this.garmentId()) {
       return;
     }
@@ -724,16 +799,16 @@ export class MeasureComponent {
           ...existing,
           ...res.points,
         }));
-        const confPct = Math.round((res.confidence ?? 0) * 100);
+        this.pointsSource.set('suggested');
         this.hint.set(
-          `Suggested starting points placed (confidence ${confPct}%). Drag the blue pins onto exact seams before clicking Calculate Measurements.`
+          'Suggested points placed. Drag pins to adjust onto exact seams before clicking Calculate Measurements.'
         );
         this.stepIndex.set(hasCard ? this.steps().length : 0);
         this.redraw();
       },
       error: () => {
         this.predictingLandmarks.set(false);
-        this.error.set('Could not auto-detect landmarks. Please place points manually.');
+        this.error.set('Could not suggest points. Please place points manually.');
       },
     });
   }
@@ -929,6 +1004,7 @@ export class MeasureComponent {
     const body = {
       garment_id: this.garmentId(),
       fit: this.fit,
+      points_source: this.pointsSource(),
       card: {
         top_left: c['card:top_left'],
         top_right: c['card:top_right'],
@@ -963,9 +1039,28 @@ export class MeasureComponent {
     });
   }
 
+  unitLabel(): string {
+    return this.displayUnit() === 'inch' ? 'in' : 'cm';
+  }
+
+  formatMeasure(cm: number | null | undefined): string {
+    if (cm == null) {
+      return '-';
+    }
+    if (this.displayUnit() === 'inch') {
+      return `${(cm / 2.54).toFixed(1)} in`;
+    }
+    return `${cm} cm`;
+  }
+
+  confidencePercent(r: MeasureResult): number {
+    return Math.round((r.confidence ?? 0) * 100);
+  }
+
   private resetClicks() {
     this.clicks.set({});
     this.stepIndex.set(0);
+    this.pointsSource.set('user_confirmed');
     this.hint.set('');
   }
 
