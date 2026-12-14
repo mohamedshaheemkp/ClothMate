@@ -1,7 +1,6 @@
 # Paste this into Claude when you start (or resume) a session
 
-I'm continuing the ClothMate project. Rules: AGENTS.md (teaching mode: small steps,
-explain, I type, I must be able to explain every line).
+Continuing ClothMate in delivery mode (see AGENTS.md section 2). No teaching mode.
 
 Here is my current docs/HANDOFF.md:
 <paste HANDOFF.md>

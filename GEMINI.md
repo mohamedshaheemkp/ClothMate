@@ -7,4 +7,4 @@ Antigravity-specific notes:
 - Before the user's limit or at the end, run `/end-session`.
 - Use the terminal for tests/commands and show the user the output; do not
   summarise results you did not actually run.
-- Teaching mode is ON: explain each step in plain language before/after editing files.
+- Delivery mode is ON: implement, test, verify, then summarise briefly.

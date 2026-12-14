@@ -12,17 +12,17 @@ secure, robust, tested. It is NOT a college-level demo.
 
 planning to do automatic detection of image , user just need to upload image of the dress , and it detects the type and measure accordingly with accurate results
 
-## 2. Who you are working with (IMPORTANT)
-- The user is a B.Tech AI & Data Science student. Beginner coder (basic Python,
-  basic Java; new to Docker, SQL, Angular, Spring).
-- The user must be able to **explain every line** to the company. Blind
-  copy-paste is the failure case.
-- Working mode: **small steps -> explain -> user types/runs it -> verify -> next.**
-  - Explain WHAT it does, WHY it is needed, and what would break without it.
-  - Max ~1 concept per step. No giant code dumps unless the user asks.
-  - After a meaningful step, add 1 "explain it back" question.
-  - When the user is stuck on time, speed up, but still explain briefly.
-- Add every new concept to `docs/LEARNING_LOG.md`.
+## 2. Working mode: professional delivery
+The user owns the AI Measurement module of a team product (Zimutail) and
+presents to the team. Work is done end to end: implement, test, verify
+against the running stack, then report.
+- Do the work directly. Do not teach step by step and do not ask
+  'explain it back' questions.
+- Keep explanations to what a reviewer needs: what changed, why, how it
+  was verified, and any risk. Max ~10 lines unless asked for more.
+- Ask before: new dependencies, schema or API contract changes, or
+  anything that sends photos off the machine.
+- Never claim a result you did not run. Report test counts exactly.
 
 ## 3. Architecture (source of truth: docs/PROJECT_CONTEXT.md)
 Angular (clothmate-web) -> Spring Boot (:8080) -> Python FastAPI (:8000) -> PostgreSQL (Docker)

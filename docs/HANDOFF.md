@@ -17,6 +17,7 @@ _Rewrite this ENTIRE file at the end of every session._
    - **Step C (re-score against `/out/corrected_keys.json`):** `4/4` PASS (`IoU 0.993–0.996`, `err 0.31–0.42 px`) on verified t-shirts; **`4/8` overall** (`Shirt/lines shirt.jpg`, `pants/black pant.jpg`, `pants/line jeans.jpg`, `trousers/black trouser.jpg` still have no verified key and fail with `no valid card candidate found`).
 2. **Confirmed current `feature/auto-card` (`9fecd90`) state & ran fresh checks:**
    - `F1` (homography `w`-ratio guard + `PLAUSIBLE_FLAT_CM` bounds in `core/homography.py` & `core/mapping.py`) and `M1` (4-tier Compose stack + edge-perimeter snap + `estimateGarmentBbox` + missing spec landmarks) are already in place and passing.
+3. **Decision:** 2026-12-14: switched from learning mode to professional delivery mode.
 
 ## Verified test & live results (2026-12-14)
 - **Standard Docker `pytest` (`clothmate-fastapi:latest`):** `57 passed, 1 skipped, 1 warning in 1.53s` (covers `tests/test_mapping.py` + `tests/test_landmarks.py` + API tests across all 14 specs).
