@@ -103,8 +103,17 @@ def check_reference_corners(corners, ref_w_cm, ref_h_cm):
     return top, bottom, left, right
 
 
+def scale_from_card(top, bottom, left, right, ref_w, ref_h):
+    """cm per pixel from the card's own edges (no perspective maths)."""
+    from_w = ref_w / ((top + bottom) / 2)
+    from_h = ref_h / ((left + right) / 2)
+    disagreement = abs(from_w - from_h) / max(from_w, from_h)
+    return (from_w + from_h) / 2, disagreement
+
+
 def measure_garment(spec, ease_table, card_corners_px, points_px,
-                    fit="regular", reference="card"):
+                    fit="regular", reference="card",
+                    points_source="user_confirmed"):
     """
     spec:            one garment spec (dict from specs/*.json)
     card_corners_px: [top_left, top_right, bottom_right, bottom_left] (x, y)
@@ -115,6 +124,8 @@ def measure_garment(spec, ease_table, card_corners_px, points_px,
         raise ValueError("Unknown reference object")
     if fit not in ("slim", "regular", "loose"):
         raise ValueError("Unknown fit")
+    if points_source not in ("user_confirmed", "suggested"):
+        raise ValueError("Unknown points_source")
     ref_w, ref_h = REFERENCE_OBJECTS[reference]
 
     # --- check the points match the spec -------------------------------
@@ -130,51 +141,79 @@ def measure_garment(spec, ease_table, card_corners_px, points_px,
     top, bottom, left, right = check_reference_corners(card_corners_px, ref_w, ref_h)
 
     # --- pixels -> centimetres on the table surface ----------------------
-    plane_corners = [(0.0, 0.0), (ref_w, 0.0), (ref_w, ref_h), (0.0, ref_h)]
-    h = compute_homography(card_corners_px, plane_corners)
-    w_card = [apply_homography_with_w(h, xy)[1] for xy in card_corners_px]
-    w_sign = 1.0 if w_card[0] > 0 else -1.0
-    if not all(w * w_sign > 0 for w in w_card):
-        raise ValueError(
-            "Reference corners create an invalid perspective projection. "
-            "Check the 4 card corners")
-    w_card_mean = sum(w_card) / 4.0
-
-    cm_points = {}
-    w_ratios = []
-    for name, xy in points_px.items():
-        uv, w_pt = apply_homography_with_w(h, xy)
-        if w_pt * w_sign <= 0:
-            raise ValueError(
-                "Card corners cause a projective flip across the garment. "
-                "Re-click the 4 card corners carefully")
-        cm_points[name] = uv
-        w_ratios.append(w_pt / w_card_mean)
+    tilt = max(max(top, bottom) / min(top, bottom),
+               max(left, right) / min(left, right))
+    s, disagreement = scale_from_card(top, bottom, left, right, ref_w, ref_h)
 
     warnings = []
-    if w_ratios and (min(w_ratios) < PERSPECTIVE_MIN_W_RATIO or max(w_ratios) > PERSPECTIVE_MAX_W_RATIO):
-        warnings.append(
-            "Extreme perspective distortion across the garment (possible noisy "
-            "card corners). Re-check the 4 card corners or take the photo more "
-            "directly from above.")
-    cm_per_px = ref_w / max(top, bottom)
+    if disagreement >= 0.10:
+        warnings.append("Card corners look wrong, re-check them.")
+
+    if tilt <= TILT_WARN_RATIO and disagreement < 0.10:
+        method = "scale"
+        cm_points = {n: (x * s, y * s) for n, (x, y) in points_px.items()}
+    else:
+        method = "homography"
+        plane_corners = [(0.0, 0.0), (ref_w, 0.0), (ref_w, ref_h), (0.0, ref_h)]
+        h = compute_homography(card_corners_px, plane_corners)
+        w_card = [apply_homography_with_w(h, xy)[1] for xy in card_corners_px]
+        w_sign = 1.0 if w_card[0] > 0 else -1.0
+        if not all(w * w_sign > 0 for w in w_card):
+            raise ValueError(
+                "Reference corners create an invalid perspective projection. "
+                "Check the 4 card corners")
+        w_card_mean = sum(w_card) / 4.0
+
+        cm_points = {}
+        w_ratios = []
+        for name, xy in points_px.items():
+            uv, w_pt = apply_homography_with_w(h, xy)
+            if w_pt * w_sign <= 0:
+                raise ValueError(
+                    "Card corners cause a projective flip across the garment. "
+                    "Re-click the 4 card corners carefully")
+            cm_points[name] = uv
+            w_ratios.append(w_pt / w_card_mean)
+
+        if w_ratios and (min(w_ratios) < PERSPECTIVE_MIN_W_RATIO or max(w_ratios) > PERSPECTIVE_MAX_W_RATIO):
+            warnings.append(
+                "Extreme perspective distortion across the garment (possible noisy "
+                "card corners). Re-check the 4 card corners or take the photo more "
+                "directly from above.")
+
+    cm_per_px = s if method == "scale" else ref_w / max(top, bottom)
     if cm_per_px > LOW_RES_CM_PER_PX:
         warnings.append(
             f"Low resolution: 1 pixel is about {cm_per_px:.2f} cm. Move the "
             "camera closer or use a higher-resolution photo.")
-    tilt = max(max(top, bottom) / min(top, bottom),
-               max(left, right) / min(left, right))
     if tilt > TILT_WARN_RATIO:
         warnings.append(
             "The camera looks tilted. It was corrected, but a photo taken "
             "from directly above is more accurate.")
+    large_garment = False
     if len(cm_points) >= 2:
         extent = max(_dist(a, b) for a in cm_points.values()
                      for b in cm_points.values())
         if reference == "card" and extent > LARGE_GARMENT_CM:
+            large_garment = True
             warnings.append(
                 "Large garment with a small reference object: accuracy "
                 "drops. Use an A4 sheet as the reference.")
+
+    # --- honest confidence score ------------------------------------------
+    confidence = 1.0
+    if disagreement > 0.05:
+        confidence -= 0.2
+    if tilt > TILT_WARN_RATIO:
+        confidence -= 0.1
+    if cm_per_px > LOW_RES_CM_PER_PX:
+        confidence -= 0.15
+    if large_garment:
+        confidence -= 0.15
+    if points_source == "suggested":
+        confidence = min(confidence, 0.5)
+    confidence = round(max(0.0, confidence), 2)
+    fallback_to_manual = confidence < 0.60
 
     # --- measurements -----------------------------------------------------
     profile = ease_table["profiles"][spec["ease_profile"]][fit]
@@ -214,7 +253,14 @@ def measure_garment(spec, ease_table, card_corners_px, points_px,
     return {
         "garment_id": spec["id"],
         "fit": fit,
+        "method": method,
         "reference": reference,
+        "unit": "cm",
+        "capture_method": "photo_garment_flat",
+        "points_source": points_source,
+        "model_version": "clothmate-0.2",
+        "confidence": confidence,
+        "fallback_to_manual": fallback_to_manual,
         "cm_per_pixel_at_reference": round(cm_per_px, 4),
         "measurements": results,
         "warnings": warnings,

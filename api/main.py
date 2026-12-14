@@ -104,10 +104,10 @@ def measure(req: MeasureRequest):
     points = {name: (p.x, p.y) for name, p in req.points.items()}
     try:
         result = measure_garment(spec, EASE_TABLE, corners, points,
-                                 fit=req.fit, reference=req.reference)
+                                 fit=req.fit, reference=req.reference,
+                                 points_source=req.points_source)
     except ValueError as exc:  # our own messages, safe to show
         raise HTTPException(status_code=422, detail=str(exc))
-    result["method"] = "homography"
     log.info("measured garment=%s role=%s", req.garment_id, req.user_role)
     return result
 

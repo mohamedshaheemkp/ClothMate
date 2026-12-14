@@ -27,6 +27,7 @@ class MeasureRequest(BaseModel):
     fit: Literal["slim", "regular", "loose"] = "regular"
     reference: Literal["card", "a4"] = "card"
     user_role: Optional[Literal["customer", "tailor", "staff"]] = None
+    points_source: Literal["user_confirmed", "suggested"] = "user_confirmed"
     card: CardCorners
     points: dict[str, Point] = Field(max_length=40)
 
@@ -45,6 +46,12 @@ class MeasureResponse(BaseModel):
     fit: str
     method: Optional[str] = "scale"
     reference: str
+    unit: Literal["cm", "inch"] = "cm"
+    capture_method: str = "photo_garment_flat"
+    points_source: Literal["user_confirmed", "suggested"] = "user_confirmed"
+    model_version: str = "clothmate-0.2"
+    confidence: float
+    fallback_to_manual: bool
     cm_per_pixel_at_reference: float
     measurements: list[MeasurementOut]
     warnings: list[str]

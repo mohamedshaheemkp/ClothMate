@@ -70,7 +70,7 @@ def test_bad_garment_id_characters_are_422():
 
 def test_response_says_which_method_was_used():
     response = client.post("/v1/measure", json=good_request())
-    assert response.json()["method"] == "homography"
+    assert response.json()["method"] == "scale"
 
 
 def test_missing_card_and_points_is_422():
@@ -81,3 +81,24 @@ def test_negative_card_coordinate_is_422():
     bad_card = dict(good_request()["card"], top_left={"x": -5, "y": 0})
     response = client.post("/v1/measure", json={"garment_id": "mens_tshirt", "card": bad_card, "points": {}})
     assert response.status_code == 422
+
+
+def test_f3_contract_fields_and_suggested_points_source():
+    confirmed = client.post("/v1/measure", json=good_request())
+    assert confirmed.status_code == 200
+    data = confirmed.json()
+    assert data["unit"] == "cm"
+    assert data["capture_method"] == "photo_garment_flat"
+    assert data["points_source"] == "user_confirmed"
+    assert data["model_version"] == "clothmate-0.2"
+    assert data["confidence"] == 0.85
+    assert data["fallback_to_manual"] is False
+
+    body = good_request()
+    body["points_source"] = "suggested"
+    suggested = client.post("/v1/measure", json=body)
+    assert suggested.status_code == 200
+    sdata = suggested.json()
+    assert sdata["points_source"] == "suggested"
+    assert sdata["confidence"] == 0.5
+    assert sdata["fallback_to_manual"] is True

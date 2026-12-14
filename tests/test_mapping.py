@@ -138,10 +138,29 @@ def test_tiny_reference_is_rejected():
         measure_garment(SPEC, EASE, tiny, pts)
 
 
+def test_straight_photo_uses_scale_method():
+    card = [straight(p, 20) for p in CARD_CM]
+    points = {n: straight(p, 20) for n, p in TSHIRT_CM.items()}
+    result = measure_garment(SPEC, EASE, card, points)
+    assert result["method"] == "scale"
+    rows = {r["name"]: r for r in result["measurements"]}
+    assert rows["chest"]["flat_cm"] == 40.0
+
+
+def test_disagreement_warns_to_recheck_card_corners():
+    # Card squished vertically so width/height scales disagree by > 10%.
+    squished_card = [(0, 0), (171.2, 0), (171.2, 90.0), (0, 90.0)]
+    points = {n: straight(p, 20) for n, p in TSHIRT_CM.items()}
+    result = measure_garment(SPEC, EASE, squished_card, points)
+    assert result["method"] == "homography"
+    assert any("Card corners look wrong" in w for w in result["warnings"])
+
+
 def test_noisy_tapered_card_warns_about_extreme_perspective():
-    # A 4 px top-vs-bottom taper on a small card looks tiny locally,
-    # but blows up scale far away at the hem (as seen in Step B).
-    tapered_card = [(623, 419), (801, 413), (803, 524), (629, 530)]
+    # Near-overhead 4 px taper uses scale cleanly without blowing up;
+    # a genuinely tilted card (>15% taper) uses homography and warns.
+    near_flat_card = [(623, 419), (801, 413), (803, 524), (629, 530)]
+    tilted_card = [(636, 419), (788, 413), (803, 524), (625, 530)]
     pts = {
         "neck_shoulder": (1040, 630),
         "hem_center": (1040, 2180),
@@ -152,10 +171,12 @@ def test_noisy_tapered_card_warns_about_extreme_perspective():
         "hem_left": (660, 2180),
         "hem_right": (1780, 2180),
     }
-    clean = measure_garment(SPEC, EASE, CARD_PX, POINTS_PX)
+    clean = measure_garment(SPEC, EASE, near_flat_card, pts)
+    assert clean["method"] == "scale"
     assert not any("Extreme perspective distortion" in w for w in clean["warnings"])
 
-    noisy = measure_garment(SPEC, EASE, tapered_card, pts)
+    noisy = measure_garment(SPEC, EASE, tilted_card, pts)
+    assert noisy["method"] == "homography"
     assert any("Extreme perspective distortion" in w for w in noisy["warnings"])
 
 
@@ -220,3 +241,37 @@ def test_shorts_short_inseam_does_not_trigger_trouser_warning():
     }
     res = measure_garment(SPECS["mens_shorts"], EASE, card, shorts_pts)
     assert not any("Unusual" in w for w in res["warnings"])
+
+
+def test_confidence_and_f3_metadata():
+    # Clean A4 reference (no large-garment warning) -> full 1.0 confidence
+    a4_w, a4_h = REFERENCE_OBJECTS["a4"]
+    a4_card = [straight(p, 20) for p in [(0, 0), (a4_w, 0), (a4_w, a4_h), (0, a4_h)]]
+    pts = {n: straight(p, 20) for n, p in TSHIRT_CM.items()}
+    clean = measure_garment(SPEC, EASE, a4_card, pts, reference="a4")
+    assert clean["unit"] == "cm"
+    assert clean["capture_method"] == "photo_garment_flat"
+    assert clean["points_source"] == "user_confirmed"
+    assert clean["model_version"] == "clothmate-0.2"
+    assert clean["confidence"] == 1.0
+    assert clean["fallback_to_manual"] is False
+
+    # Card on large garment (-0.15) + low res (-0.15) -> 0.70
+    low_card = [straight(p, 5) for p in CARD_CM]
+    low_pts = {n: straight(p, 5) for n, p in TSHIRT_CM.items()}
+    low_res = measure_garment(SPEC, EASE, low_card, low_pts)
+    assert low_res["confidence"] == 0.7
+    assert low_res["fallback_to_manual"] is False
+
+    # Card edges disagree > 5% (-0.2) + low res (-0.15) + large garment (-0.15) -> 0.50 -> fallback
+    squished_low = [(0, 0), (42.8, 0), (42.8, 22.5), (0, 22.5)]
+    bad_res = measure_garment(SPEC, EASE, squished_low, low_pts)
+    assert bad_res["confidence"] == 0.5
+    assert bad_res["fallback_to_manual"] is True
+
+    # Untouched suggested points are capped at 0.50 -> fallback_to_manual
+    card_20 = [straight(p, 20) for p in CARD_CM]
+    suggested = measure_garment(SPEC, EASE, card_20, pts, points_source="suggested")
+    assert suggested["points_source"] == "suggested"
+    assert suggested["confidence"] == 0.5
+    assert suggested["fallback_to_manual"] is True
