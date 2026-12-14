@@ -29,6 +29,10 @@ Format: concept — one-line plain explanation — where it is in the code
 - Table-driven garment plausibility bounds — storing expected flat min/max cm ranges per dimension (with per-spec overrides for dresses, kurtas, and shorts) so unusual values warn instead of silently saving — core/mapping.py
 - Edge-perimeter card snap — scoring multi-channel border gradients around all 4 sides of a card box instead of single-color flood fill so two-tone cards (white top + dark blue bottom) snap cleanly without bleeding into floor tiles — clothmate-web/src/app/card-detector.service.ts
 - Lighting-plane subtraction + Otsu segmentation — fitting a 3-parameter plane `(a + b*x + c*y)` to border pixels before thresholding so uneven floor shadows do not swallow the garment bounding box — clothmate-web/src/app/card-detector.service.ts
+- Direct card-edge scale vs. homography — averaging `ref_w / ((top+bottom)/2)` and `ref_h / ((left+right)/2)` for near-overhead photos avoids amplifying 2–3 px card corner jitter across a large garment, falling back to homography only when tilted (`tilt > 1.15`) or inconsistent (`disagreement >= 0.10`) — core/mapping.py
+- Honest measurement confidence & fallback gate — starting at `1.0` and deducting for card disagreement, tilt, low resolution, and large-garment risk, while capping untouched `suggested` pins at `0.5` so `confidence < 0.60` sets `fallback_to_manual: true` — core/mapping.py, api/schemas.py
+- GrabCut foreground/background segmentation — iterative Gaussian Mixture Model segmentation seeded with known background pixels (photo borders + reference card) followed by keeping the largest connected component to isolate the garment silhouette — tools/segment_garment.py
+- LAB L-channel down-weighting — converting BGR to CIELAB and scaling down brightness (`L *= 0.35`) while keeping chroma (`a`, `b`) stops floor shadows from matching coloured garments in GrabCut — tools/segment_garment.py
 
 ## Questions I should be able to answer
 1. Why does the bank card give scale? What goes wrong if the card is tilted?
