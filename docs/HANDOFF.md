@@ -2,7 +2,7 @@
 _Rewrite this ENTIRE file at the end of every session._
 
 **Last session:** 2026-12-14 by Antigravity
-**Last known good state:** 2026-12-14 (`feature/auto-card` @ `2bbac56`; `61 passed, 1 skipped, 1 warning in 1.08s` in Docker `pytest`; `5 passed in 0.65s` in OpenCV `tests/test_card_detect.py`; all 4 Docker Compose services Up at `http://localhost:4200`)
+**Last known good state:** 2026-12-15 (`feature/auto-card`; `68 passed, 1 skipped, 1 warning in 1.30s` in Docker `pytest`; `5 passed in 0.65s` in OpenCV `tests/test_card_detect.py`; 4-tier Docker Compose stack at `http://localhost:4200`)
 
 ## Repo state
 - **Active branch:** `feature/auto-card` (`main` untouched at `6c17534`, `cleanup` merged into `main`).
@@ -26,7 +26,7 @@ _Rewrite this ENTIRE file at the end of every session._
 5. **Switched to professional delivery mode (`45c3ff1`):** Updated `AGENTS.md`, `GEMINI.md`, `.agent/workflows/end-session.md`, `docs/CLAUDE_STARTER.md`, `docs/DECISIONS.md`; kept `docs/LEARNING_LOG.md` as archive.
 
 ## Verified test & live results (2026-12-14)
-- **Standard Docker `pytest` (`clothmate-fastapi:latest`):** `61 passed, 1 skipped, 1 warning in 1.08s`.
+- **Standard Docker `pytest` (`clothmate-fastapi:latest`):** `68 passed, 1 skipped, 1 warning in 1.30s`.
 - **OpenCV tests (`clothmate-garmentiq-trial:latest`):** `5 passed in 0.65s` (`tests/test_card_detect.py`).
 - **4-tier Docker Compose status:** `clothmate-web` (`4200`), `clothmate-backend` (`8080`), `clothmate-fastapi` (`8000`), and `clothmate-db` (`5432`, `healthy`) are `Up`.
 

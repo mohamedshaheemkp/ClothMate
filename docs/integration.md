@@ -7,8 +7,8 @@ Run everything with `docker compose up -d --build`:
 ```
 Angular + Nginx (:4200)  -->  Spring Boot (:8080)  -->  FastAPI (:8000)
   - photo stays in browser      - RestClient proxy        - stateless math
-  - sends (x, y) JSON only      - JdbcTemplate store      - 14 garment specs
-                                - DEMO_USER (no login)    - Hartley homography
+  - sends (x, y) JSON only      - JdbcTemplate store      - 14 garment specs + specs/size_charts.json
+                                - DEMO_USER (no login)    - scale/homography + core/sizing.py
                                         |
                                         v
                                 PostgreSQL 16 (:5432)
@@ -44,7 +44,8 @@ Why this shape:
 ```
 Coordinates are in ORIGINAL photo pixels (not the shrunk canvas size).
 The card's "top" edge is its LONG edge. Errors come back as HTTP 422 with a readable message.
-Response: `measurements[]` (`flat_cm`, `garment_circumference_cm`, `ease_cm`, `estimated_body_cm`), `warnings[]`.
+Response: `measurements[]` (`flat_cm`, `garment_circumference_cm`, `ease_cm`, `estimated_body_cm`), `size` (`basis`, `basis_body_cm`, `basis_inches`, `letter`, `number`, `status`, `alt_letter`, `alt_number`, `chart_status`), `confidence`, `fallback_to_manual`, `points_source`, `method`, `warnings[]`.
+- **Note on `specs/size_charts.json`:** Size chart values are **drafts** (typical Indian ready-to-wear body sizes in inches), like `specs/ease_defaults.json`. Neither has been signed off by a tailor or seller, and the Miro flow expects the seller's own size chart.
 
 ## Frontend click screen (original design sketch, not the implemented code)
 

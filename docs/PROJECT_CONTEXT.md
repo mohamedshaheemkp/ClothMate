@@ -25,7 +25,7 @@ Angular (clothmate-web) -> Spring Boot :8080 -> Python FastAPI :8000
                             PostgreSQL (Docker)
 - Photo never leaves the browser; only points + metadata are sent.
 - Python: validation, scale + homography, point -> measurement mapping, API-key check,
-  request-size limit, safe errors (61 passed, 1 skipped in pytest).
+  request-size limit, safe errors (68 passed, 1 skipped in pytest).
 - Spring: /api/health, /api/garments, /api/garments/{id}, /api/measure, /api/predict-landmarks, /api/sessions;
   forwards /measure to Python and saves to tables `measurement`, `measurement_session`.
 - Angular: measurement canvas - user clicks 4 card corners, then garment points.

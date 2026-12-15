@@ -2,7 +2,7 @@
 _Update checkboxes at the end of every session._
 
 ## Done (as of 2026-11-19)
-- [x] Phase 0: geometry core + tests (52 Python tests at cleanup merge; currently 61 passed, 1 skipped)
+- [x] Phase 0: geometry core + tests (52 Python tests at cleanup merge; currently 68 passed, 1 skipped)
 - [x] Python API: validation, scale, homography, API-key, size limit, safe errors
 - [x] Photo-points -> garment/body measurement mapping
 - [x] Spring Boot skeleton + DB health + /measure forwarding + save to PostgreSQL

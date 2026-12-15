@@ -33,7 +33,7 @@ docker compose up -d --build
 docker run --rm -v "${PWD}:/app" -w /app python:3.12-slim sh -c "pip install -q -r requirements.txt -r requirements-dev.txt && python -m pytest -q"
 ```
 
-Expected: `61 passed, 1 skipped`. (Local `tools/` scripts require `pip install -r requirements-tools.txt` and `tkinter`.)
+Expected: `68 passed, 1 skipped`. (Local `tools/` scripts require `pip install -r requirements-tools.txt` and `tkinter`.)
 
 ## Known limits
 - Ease values (`specs/ease_defaults.json`) are drafts, not tailor-approved.
