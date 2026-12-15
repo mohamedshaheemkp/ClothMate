@@ -77,7 +77,7 @@ interface LandmarkPoint {
             <p>{{ currentPointInfo()?.instruction || stepLabel() }}</p>
           </div>
 
-          <svg viewBox="0 0 320 360" class="guide-svg">
+          <svg viewBox="-60 0 440 360" class="guide-svg">
             @if (isBottomCategory()) {
               <!-- Trousers / Pants / Shorts Schematic Outline -->
               <path
@@ -97,16 +97,17 @@ interface LandmarkPoint {
               <line x1="105" y1="130" x2="215" y2="130" class="guide-dashed" /> <!-- Bust line -->
               <line x1="115" y1="180" x2="205" y2="180" class="guide-dashed" /> <!-- Waist line -->
             } @else {
-              <!-- Tops / Shirt / T-Shirt / Kurta Silhouette -->
+              <!-- Tops: shirt with short sleeves -->
               <path
-                d="M 120 45 C 135 60 185 60 200 45 L 260 85 L 230 140 L 205 130 L 210 320 L 110 320 L 115 130 L 90 140 L 60 85 Z"
+                d="M 125 45 C 140 62 180 62 195 45 L 240 70 L 285 150 L 245 165
+                   L 215 125 L 212 320 L 108 320 L 105 125 L 75 165 L 35 150 L 80 70 Z"
                 class="garment-silhouette"
               />
-              <path d="M 120 45 C 135 65 185 65 200 45" class="seam-line" /> <!-- Collar -->
-              <line x1="120" y1="45" x2="60" y2="85" class="seam-line" /> <!-- Left Shoulder Seam -->
-              <line x1="200" y1="45" x2="260" y2="85" class="seam-line" /> <!-- Right Shoulder Seam -->
-              <line x1="90" y1="140" x2="230" y2="140" class="guide-dashed" /> <!-- Chest line -->
-              <line x1="112" y1="220" x2="208" y2="220" class="guide-dashed" /> <!-- Waist line -->
+              <path d="M 125 45 C 140 65 180 65 195 45" class="seam-line" /> <!-- Collar -->
+              <line x1="125" y1="45" x2="80" y2="70" class="seam-line" /> <!-- Left Shoulder Seam -->
+              <line x1="195" y1="45" x2="240" y2="70" class="seam-line" /> <!-- Right Shoulder Seam -->
+              <line x1="105" y1="125" x2="215" y2="125" class="guide-dashed" /> <!-- Chest line -->
+              <line x1="107" y1="225" x2="213" y2="225" class="guide-dashed" /> <!-- Waist line -->
             }
 
             <!-- Render All Landmark Pins for this garment -->
@@ -125,14 +126,27 @@ interface LandmarkPoint {
                 <circle cx="0" cy="0" r="3" class="pin-inner" />
                 
                 <!-- Label for landmark -->
-                <text
-                  x="11"
-                  y="4"
-                  class="pin-text"
-                  [class.text-active]="activeKey() === pt.key"
-                >
-                  {{ pt.name }}
-                </text>
+                @if (pt.key === 'hem_center') {
+                  <text
+                    x="0"
+                    y="18"
+                    text-anchor="middle"
+                    class="pin-text"
+                    [class.text-active]="activeKey() === pt.key"
+                  >
+                    {{ pt.name }}
+                  </text>
+                } @else {
+                  <text
+                    [attr.x]="pt.x < 160 ? -11 : 11"
+                    y="4"
+                    [attr.text-anchor]="pt.x < 160 ? 'end' : 'start'"
+                    class="pin-text"
+                    [class.text-active]="activeKey() === pt.key"
+                  >
+                    {{ pt.name }}
+                  </text>
+                }
               </g>
             }
           </svg>
@@ -349,17 +363,17 @@ export class GarmentGuideComponent {
 
   // Anatomical landmark coordinates for TOPS
   private topLandmarks: LandmarkPoint[] = [
-    { key: 'neck_shoulder', name: 'Highest Collar Point', x: 120, y: 45, instruction: 'Highest point of shoulder next to collar (starting point for length)' },
-    { key: 'shoulder_left', name: 'Left Shoulder', x: 60, y: 85, instruction: 'Where outer shoulder seam meets the left sleeve' },
-    { key: 'shoulder_right', name: 'Right Shoulder', x: 260, y: 85, instruction: 'Where outer shoulder seam meets the right sleeve' },
-    { key: 'chest_left', name: 'Left Armpit', x: 90, y: 140, instruction: 'Left armpit: where sleeve meets side seam (armpit to armpit chest)' },
-    { key: 'chest_right', name: 'Right Armpit', x: 230, y: 140, instruction: 'Right armpit: where sleeve meets side seam (armpit to armpit chest)' },
-    { key: 'waist_left', name: 'Left Waist', x: 112, y: 220, instruction: 'Left side seam at waist level (halfway to hem)' },
-    { key: 'waist_right', name: 'Right Waist', x: 208, y: 220, instruction: 'Right side seam at waist level (halfway to hem)' },
-    { key: 'hem_left', name: 'Left Bottom Hem', x: 110, y: 320, instruction: 'Bottom left corner of the hem' },
-    { key: 'hem_center', name: 'Bottom Hem Center', x: 160, y: 320, instruction: 'Bottom hem straight down from collar' },
-    { key: 'hem_right', name: 'Right Bottom Hem', x: 210, y: 320, instruction: 'Bottom right corner of the hem' },
-    { key: 'sleeve_end', name: 'Sleeve Cuff End', x: 230, y: 140, instruction: 'Outer end of the sleeve cuff' },
+    { key: 'neck_shoulder', name: 'Collar / shoulder', x: 125, y: 45, instruction: 'Highest point of shoulder next to collar (starting point for length)' },
+    { key: 'shoulder_left', name: 'Left Shoulder', x: 80, y: 70, instruction: 'Where outer shoulder seam meets the left sleeve' },
+    { key: 'shoulder_right', name: 'Right Shoulder', x: 240, y: 70, instruction: 'Where outer shoulder seam meets the right sleeve' },
+    { key: 'chest_left', name: 'Left Armpit', x: 105, y: 125, instruction: 'Left armpit: where sleeve meets side seam (armpit to armpit chest)' },
+    { key: 'chest_right', name: 'Right Armpit', x: 215, y: 125, instruction: 'Right armpit: where sleeve meets side seam (armpit to armpit chest)' },
+    { key: 'waist_left', name: 'Left Waist', x: 107, y: 225, instruction: 'Left side seam at waist level (halfway to hem)' },
+    { key: 'waist_right', name: 'Right Waist', x: 213, y: 225, instruction: 'Right side seam at waist level (halfway to hem)' },
+    { key: 'hem_left', name: 'Left Hem', x: 108, y: 320, instruction: 'Bottom left corner of the hem' },
+    { key: 'hem_center', name: 'Hem Center', x: 160, y: 320, instruction: 'Bottom hem straight down from collar' },
+    { key: 'hem_right', name: 'Right Hem', x: 212, y: 320, instruction: 'Bottom right corner of the hem' },
+    { key: 'sleeve_end', name: 'Sleeve Cuff (left)', x: 35, y: 150, instruction: 'Outer end of the left sleeve cuff' },
   ];
 
   // Anatomical landmark coordinates for BOTTOMS

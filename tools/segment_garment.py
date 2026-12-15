@@ -48,6 +48,58 @@ def segment_garment(img, card_corners):
     return np.where(labels == biggest, 255, 0).astype(np.uint8), scale
 
 
+def top_landmarks_from_mask(mask: np.ndarray) -> dict[str, tuple[float, float]]:
+    """mask: 2D bool array (True = garment). Returns pins in mask pixel coordinates."""
+    has = mask.any(axis=1)
+    rows = np.flatnonzero(has)
+    if rows.size < 50:
+        raise ValueError("Garment mask is too small")
+    top, bottom = int(rows[0]), int(rows[-1])
+    h = bottom - top
+
+    left = mask.argmax(axis=1)
+    right = mask.shape[1] - 1 - mask[:, ::-1].argmax(axis=1)
+    width = np.where(has, right - left + 1, 0).astype(float)
+    width = np.convolve(width, np.ones(9) / 9, mode="same")   # smooth noise
+
+    def at(frac):                       # row at a fraction of garment height
+        return top + int(frac * h)
+
+    # widest row in the upper half = sleeve cuffs; first narrow row after = sleeves end
+    torso_w = float(np.median(width[at(0.60):at(0.90)]))
+    sleeve_row = at(0.05) + int(np.argmax(width[at(0.05):at(0.50)]))
+    narrow = np.flatnonzero(width[sleeve_row:at(0.90)] <= 1.1 * torso_w)
+    drop_row = sleeve_row + (int(narrow[0]) if narrow.size else int(0.25 * h))
+
+    armpit_row = drop_row - int(0.03 * h)
+    waist_row = (armpit_row + bottom) // 2
+    shoulder_row = at(0.07)
+    edge_row = min(drop_row + int(0.02 * h), bottom)    # clean torso edge below the sleeves
+    hem_row = bottom - max(1, int(0.01 * h))
+    collar_xs = np.flatnonzero(mask[min(top + 2, bottom)])
+    if collar_xs.size == 0:
+        collar_xs = np.flatnonzero(mask[top])
+    cx = float(np.mean(collar_xs))  # collar centre
+
+    def L(r): return float(left[r])
+    def R(r): return float(right[r])
+
+    pts = {
+        "neck_shoulder": (cx, top),
+        "hem_center": (cx, bottom),
+        "shoulder_left": (L(shoulder_row), shoulder_row),
+        "shoulder_right": (R(shoulder_row), shoulder_row),
+        "chest_left": (L(edge_row), armpit_row),
+        "chest_right": (R(edge_row), armpit_row),
+        "waist_left": (L(waist_row), waist_row),
+        "waist_right": (R(waist_row), waist_row),
+        "hem_left": (L(hem_row), hem_row),
+        "hem_right": (R(hem_row), hem_row),
+        "sleeve_end": (L(sleeve_row), sleeve_row),
+    }
+    return {k: (round(x, 1), round(y, 1)) for k, (x, y) in pts.items()}
+
+
 def save_debug(img, mask, scale, out_path):
     """Green outline of the mask + a red width-per-row profile."""
     small = cv2.resize(img, None, fx=scale, fy=scale)
