@@ -37,6 +37,18 @@ interface MeasurementRow {
   estimated_body_cm?: number | null;
 }
 
+interface SizeInfo {
+  basis: string;
+  basis_body_cm: number;
+  basis_inches: number;
+  letter: string;
+  number: string;
+  status: 'ok' | 'between' | 'out_of_range';
+  alt_letter?: string | null;
+  alt_number?: string | null;
+  chart_status?: string;
+}
+
 interface MeasureResult {
   garment_id: string;
   fit: string;
@@ -49,6 +61,7 @@ interface MeasureResult {
   fallback_to_manual?: boolean;
   session_id: string;
   measurements: MeasurementRow[];
+  size?: SizeInfo | null;
   warnings?: string[];
   ease_status?: string;
 }
@@ -59,6 +72,8 @@ interface SessionHistoryItem {
   garment_id: string;
   fit: string;
   method: string;
+  size_letter?: string | null;
+  size_number?: string | null;
 }
 
 const CARD_STEPS: Step[] = [
@@ -236,6 +251,34 @@ const CARD_STEPS: Step[] = [
                 }
               </div>
             </div>
+            @if (r.size; as sz) {
+              <div class="size-box">
+                <div class="size-main">
+                  <span class="size-label">Recommended size</span>
+                  <span class="size-value">
+                    {{ sizeStyle() === 'letter' ? sz.letter : sz.number }}
+                  </span>
+                  <span class="size-sub">
+                    ({{ sizeStyle() === 'letter' ? sz.number : sz.letter }})
+                  </span>
+                </div>
+                <div class="size-toggle">
+                  <button type="button" [class.active]="sizeStyle() === 'letter'"
+                          (click)="sizeStyle.set('letter')">S / M / L</button>
+                  <button type="button" [class.active]="sizeStyle() === 'number'"
+                          (click)="sizeStyle.set('number')">34 / 36 / 38</button>
+                </div>
+                <p class="size-note">
+                  Based on {{ sz.basis }}: {{ sz.basis_body_cm }} cm ({{ sz.basis_inches }} in) body.
+                  @if (sz.status === 'between') {
+                    Between sizes, closest to
+                    {{ sizeStyle() === 'letter' ? sz.letter : sz.number }}, next is
+                    {{ sizeStyle() === 'letter' ? sz.alt_letter : sz.alt_number }}.
+                  }
+                  @if (sz.status === 'out_of_range') { Outside the size chart range. }
+                </p>
+              </div>
+            }
             <p class="session-badge">Saved Session ID: <code>{{ r.session_id }}</code></p>
 
             @if (r.fallback_to_manual) {
@@ -301,6 +344,7 @@ const CARD_STEPS: Step[] = [
                   <th>Garment ID</th>
                   <th>Fit</th>
                   <th>Method</th>
+                  <th>Size</th>
                   <th>Session ID</th>
                 </tr>
               </thead>
@@ -311,6 +355,7 @@ const CARD_STEPS: Step[] = [
                     <td><b>{{ s.garment_id }}</b></td>
                     <td><span class="badge fit-badge">{{ s.fit }}</span></td>
                     <td><span class="badge method-badge">{{ s.method }}</span></td>
+                    <td>{{ s.size_letter ? s.size_letter + ' (' + s.size_number + ')' : '-' }}</td>
                     <td><code>{{ s.id }}</code></td>
                   </tr>
                 }
@@ -611,6 +656,53 @@ const CARD_STEPS: Step[] = [
       background: #fef3c7;
       color: #b45309;
     }
+    .size-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+    }
+    .size-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #166534;
+    }
+    .size-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: #15803d;
+      margin: 0 6px 0 10px;
+    }
+    .size-sub {
+      color: #64748b;
+    }
+    .size-toggle {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .size-toggle button {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+    .size-toggle button.active {
+      background: #15803d;
+      border-color: #166534;
+      color: #fff;
+    }
+    .size-note {
+      flex-basis: 100%;
+      margin: 0;
+      font-size: 12px;
+      color: #475569;
+    }
     .session-badge {
       font-size: 13px;
       color: #555;
@@ -676,6 +768,7 @@ export class MeasureComponent {
   predictingLandmarks = signal(false);
   pointsSource = signal<'user_confirmed' | 'suggested'>('user_confirmed');
   displayUnit = signal<'cm' | 'inch'>('cm');
+  sizeStyle = signal<'letter' | 'number'>('letter');
 
   activeTab = signal<'measure' | 'history'>('measure');
   historySessions = signal<SessionHistoryItem[]>([]);

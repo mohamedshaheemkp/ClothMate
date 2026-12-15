@@ -20,11 +20,18 @@ public class MeasurementStore {
 
     @Transactional
     public UUID save(String userRef, Map<String, Object> result) {
+        Map<?, ?> size = result.get("size") instanceof Map<?, ?> m ? m : null;
+        boolean sizeOk = size != null && "ok".equals(text(size.get("status")));
+
         UUID sessionId = jdbc.queryForObject(
-            "INSERT INTO measurement_session (user_ref, garment_id, fit, method) "
-                + "VALUES (?, ?, ?, ?) RETURNING id",
+            "INSERT INTO measurement_session "
+                + "(user_ref, garment_id, fit, method, size_basis, size_letter, size_number) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
             UUID.class,
-            userRef, text(result.get("garment_id")), text(result.get("fit")), text(result.get("method")));
+            userRef, text(result.get("garment_id")), text(result.get("fit")), text(result.get("method")),
+            sizeOk ? text(size.get("basis")) : null,
+            sizeOk ? text(size.get("letter")) : null,
+            sizeOk ? text(size.get("number")) : null);
 
         List<?> rows = (List<?>) result.get("measurements");
         for (Object item : rows) {
@@ -45,7 +52,8 @@ public class MeasurementStore {
 
     public List<Map<String, Object>> recentSessions() {
         return jdbc.queryForList(
-            "SELECT id::text AS id, created_at::text AS created_at, garment_id, fit, method "
+            "SELECT id::text AS id, created_at::text AS created_at, garment_id, fit, method, "
+                + "size_letter, size_number "
                 + "FROM measurement_session ORDER BY created_at DESC LIMIT 20");
     }
 

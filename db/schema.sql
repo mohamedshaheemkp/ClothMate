@@ -5,7 +5,10 @@ CREATE TABLE measurement_session (
     user_role    text CHECK (user_role IN ('customer', 'tailor', 'staff')),
     garment_id   text NOT NULL,
     fit          text NOT NULL CHECK (fit IN ('slim', 'regular', 'loose')),
-    method       text NOT NULL CHECK (method IN ('scale', 'homography'))
+    method       text NOT NULL CHECK (method IN ('scale', 'homography')),
+    size_basis   text,   -- 'chest', 'waist', ... (what the size was based on)
+    size_letter  text,   -- 'M'
+    size_number  text    -- '38'
 );
 
 CREATE TABLE measurement (
