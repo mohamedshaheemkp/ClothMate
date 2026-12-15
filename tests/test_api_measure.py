@@ -93,6 +93,9 @@ def test_f3_contract_fields_and_suggested_points_source():
     assert data["model_version"] == "clothmate-0.2"
     assert data["confidence"] == 0.85
     assert data["fallback_to_manual"] is False
+    assert data["size"]["basis"] == "chest"
+    assert data["size"]["basis_body_cm"] == 72.0
+    assert data["size"]["letter"] == "XS"
 
     body = good_request()
     body["points_source"] = "suggested"

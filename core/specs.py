@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from core.sizing import SIZE_FILE
+
 VALID_KINDS = {"straight", "flat_circumference"}
 VALID_FITS = ("slim", "regular", "loose")
 NAME_PATTERN = re.compile(r"^[a-z0-9_]{1,60}$")
@@ -60,7 +62,7 @@ def load_all_specs(specs_dir):
 
     specs = {}
     for path in sorted(specs_dir.glob("*.json")):
-        if path.name == EASE_FILE:
+        if path.name in (EASE_FILE, SIZE_FILE):
             continue
         spec = validate_spec(json.loads(path.read_text(encoding="utf-8")), profiles)
         if spec["id"] in specs:

@@ -1,0 +1,41 @@
+{
+  "_status": "DRAFT typical Indian ready-to-wear body sizes (inches). NOT validated by a tailor or any brand. Replace with the company's own size chart before relying on it.",
+  "groups": {
+    "men_top": {
+      "measure": ["chest"],
+      "sizes": [
+        {"letter": "XS", "inches": 34}, {"letter": "S", "inches": 36},
+        {"letter": "M", "inches": 38},  {"letter": "L", "inches": 40},
+        {"letter": "XL", "inches": 42}, {"letter": "XXL", "inches": 44},
+        {"letter": "3XL", "inches": 46}
+      ]
+    },
+    "women_top": {
+      "measure": ["bust"],
+      "sizes": [
+        {"letter": "XS", "inches": 30}, {"letter": "S", "inches": 32},
+        {"letter": "M", "inches": 34},  {"letter": "L", "inches": 36},
+        {"letter": "XL", "inches": 38}, {"letter": "XXL", "inches": 40},
+        {"letter": "3XL", "inches": 42}
+      ]
+    },
+    "men_bottom": {
+      "measure": ["waist"],
+      "sizes": [
+        {"letter": "XS", "inches": 28}, {"letter": "S", "inches": 30},
+        {"letter": "M", "inches": 32},  {"letter": "L", "inches": 34},
+        {"letter": "XL", "inches": 36}, {"letter": "XXL", "inches": 38},
+        {"letter": "3XL", "inches": 40}
+      ]
+    },
+    "women_bottom": {
+      "measure": ["waist"],
+      "sizes": [
+        {"letter": "XS", "inches": 24}, {"letter": "S", "inches": 26},
+        {"letter": "M", "inches": 28},  {"letter": "L", "inches": 30},
+        {"letter": "XL", "inches": 32}, {"letter": "XXL", "inches": 34},
+        {"letter": "3XL", "inches": 36}
+      ]
+    }
+  }
+}

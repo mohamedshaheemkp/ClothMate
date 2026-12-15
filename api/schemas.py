@@ -41,6 +41,18 @@ class MeasurementOut(BaseModel):
     estimated_body_cm: Optional[float] = None
 
 
+class SizeOut(BaseModel):
+    basis: str
+    basis_body_cm: float
+    basis_inches: float
+    letter: str
+    number: str
+    status: Literal["ok", "between", "out_of_range"]
+    alt_letter: Optional[str] = None
+    alt_number: Optional[str] = None
+    chart_status: str = ""
+
+
 class MeasureResponse(BaseModel):
     garment_id: str
     fit: str
@@ -54,6 +66,7 @@ class MeasureResponse(BaseModel):
     fallback_to_manual: bool
     cm_per_pixel_at_reference: float
     measurements: list[MeasurementOut]
+    size: Optional[SizeOut] = None
     warnings: list[str]
     ease_status: str
 

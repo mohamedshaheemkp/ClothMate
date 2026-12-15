@@ -25,6 +25,7 @@ from api.schemas import (
 )
 from core.landmarks import predict_landmarks
 from core.mapping import measure_garment
+from core.sizing import load_size_charts, recommend_size
 from core.specs import load_all_specs
 
 log = logging.getLogger("clothmate")
@@ -34,6 +35,7 @@ MAX_BODY_BYTES = 100_000
 SPEC_DIR = Path(os.environ.get("CLOTHMATE_SPEC_DIR",
                                Path(__file__).resolve().parent.parent / "specs"))
 SPECS, EASE_TABLE = load_all_specs(SPEC_DIR)  # fails at start-up if a spec is bad
+SIZE_CHARTS = load_size_charts(SPEC_DIR)
 
 app = FastAPI(title="ClothMate measurement API", version="0.1.0",
               docs_url=None if os.environ.get("CLOTHMATE_ENV") == "prod" else "/docs")
@@ -108,6 +110,7 @@ def measure(req: MeasureRequest):
                                  points_source=req.points_source)
     except ValueError as exc:  # our own messages, safe to show
         raise HTTPException(status_code=422, detail=str(exc))
+    result["size"] = recommend_size(spec, result["measurements"], SIZE_CHARTS)
     log.info("measured garment=%s role=%s", req.garment_id, req.user_role)
     return result
 
