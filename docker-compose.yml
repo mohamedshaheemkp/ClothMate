@@ -3,9 +3,9 @@ services:
     image: postgres:16
     container_name: clothmate-db
     environment:
-      POSTGRES_DB: clothmate
-      POSTGRES_USER: clothmate
-      POSTGRES_PASSWORD: clothmate_dev
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -25,7 +25,7 @@ services:
     container_name: clothmate-fastapi
     environment:
       CLOTHMATE_ENV: prod
-      CLOTHMATE_API_KEY: clothmate-dev-secret-key
+      CLOTHMATE_API_KEY: ${CLOTHMATE_API_KEY}
     ports:
       - "8000:8000"
     restart: unless-stopped
@@ -36,11 +36,11 @@ services:
       dockerfile: Dockerfile
     container_name: clothmate-backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/clothmate
-      SPRING_DATASOURCE_USERNAME: clothmate
-      SPRING_DATASOURCE_PASSWORD: clothmate_dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       CLOTHMATE_MEASURE_URL: http://fastapi:8000
-      CLOTHMATE_API_KEY: clothmate-dev-secret-key
+      CLOTHMATE_API_KEY: ${CLOTHMATE_API_KEY}
     ports:
       - "8080:8080"
     depends_on:
