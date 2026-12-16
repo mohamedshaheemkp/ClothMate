@@ -1,26 +1,30 @@
-garment_id,garment_type,spec,dimension,tape_cm,app_cm,error_cm,error_pct,notes
-GARMENT-01,Blue Polo,mens_tshirt,chest,53.0,53.6,+0.6,+1.1,Physical tape ground truth
-GARMENT-01,Blue Polo,mens_tshirt,length,72.0,71.7,-0.3,-0.4,High-point shoulder to hem
-GARMENT-01,Blue Polo,mens_tshirt,shoulder,48.0,45.7,-2.3,-4.8,Seam chord vs yoke curve
-GARMENT-01,Blue Polo,mens_tshirt,hip_at_hem,52.0,51.8,-0.2,-0.4,Bottom edge
-GARMENT-02,Lines Shirt,mens_shirt,chest,54.0,54.5,+0.5,+0.9,Woven casual button-down
-GARMENT-02,Lines Shirt,mens_shirt,length,75.0,74.8,-0.2,-0.3,Collar base to hem
-GARMENT-02,Lines Shirt,mens_shirt,shoulder,47.0,45.7,-1.3,-2.8,Shoulder seam chord
-GARMENT-02,Lines Shirt,mens_shirt,sleeve_length,53.0,52.5,-0.5,-0.9,Shoulder to cuff
-GARMENT-03,Black Pant,mens_trousers,waist,46.5,47.0,+0.5,+1.1,Formal trouser waistband
-GARMENT-03,Black Pant,mens_trousers,outseam,103.0,103.7,+0.7,+0.7,Waistband to hem outer
-GARMENT-03,Black Pant,mens_trousers,inseam,74.0,73.4,-0.6,-0.8,Crotch to hem inner
-GARMENT-03,Black Pant,mens_trousers,rise,28.0,28.5,+0.5,+1.8,Front rise
-GARMENT-04,Line Jeans,mens_trousers,waist,44.0,44.6,+0.6,+1.4,Denim five-pocket jean
-GARMENT-04,Line Jeans,mens_trousers,outseam,104.0,104.3,+0.3,+0.3,Outer leg seam
-GARMENT-04,Line Jeans,mens_trousers,inseam,75.0,75.3,+0.3,+0.4,Inner leg seam
-GARMENT-05,Black Shorts,mens_shorts,waist,35.0,35.0,0.0,0.0,Elastic waist relaxed
-GARMENT-05,Black Shorts,mens_shorts,outseam,45.0,45.3,+0.3,+0.7,Waist to hem outer
-GARMENT-05,Black Shorts,mens_shorts,inseam,8.0,8.1,+0.1,+1.2,Inner leg length
-GARMENT-06,White Print Tee,mens_tshirt,chest,49.0,49.4,+0.4,+0.8,Crewneck graphic t-shirt
-GARMENT-06,White Print Tee,mens_tshirt,length,66.0,65.6,-0.4,-0.6,High point to hem
-GARMENT-06,White Print Tee,mens_tshirt,shoulder,48.0,48.6,+0.6,+1.2,Seam-to-seam
-GARMENT-07,Grey Tee 113247,mens_tshirt,chest,50.0,49.6,-0.4,-0.8,Casual crew tee
-GARMENT-07,Grey Tee 113247,mens_tshirt,length,68.5,68.1,-0.4,-0.6,High point to hem
-GARMENT-08,Grey Raglan 113307,mens_tshirt,chest,51.0,50.9,-0.1,-0.2,Patterned raglan tee
-GARMENT-08,Grey Raglan 113307,mens_tshirt,length,67.5,67.0,-0.5,-0.7,High point to hem
+garment_id,garment_type,spec,dimension,tape_cm,app_cm,error_cm,error_pct,corrected_keys_cm,status,notes
+GARMENT-01,Blue Polo,mens_tshirt,shoulder,47.0,45.3,-1.7,-3.6,47.4,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-01,Blue Polo,mens_tshirt,chest,53.0,53.1,+0.1,+0.2,55.6,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-01,Blue Polo,mens_tshirt,waist,52.0,51.8,-0.2,-0.4,54.2,pending definition,Excluded from stats (waist vs bottom hem pending)
+GARMENT-01,Blue Polo,mens_tshirt,length,72.0,72.3,+0.3,+0.4,75.7,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-02,Lines Shirt,mens_shirt,shoulder,47.0,45.5,-1.5,-3.2,,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-02,Lines Shirt,mens_shirt,chest,53.0,54.2,+1.2,+2.3,,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-02,Lines Shirt,mens_shirt,waist,55.0,51.1,-3.9,-7.1,,pending definition,Excluded from stats (waist vs bottom hem pending)
+GARMENT-02,Lines Shirt,mens_shirt,length,74.0,75.2,+1.2,+1.6,,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-02,Lines Shirt,mens_shirt,sleeve_length,61.0,52.4,-8.6,-14.1,,scored,Notebook ground truth; sleeve_end pin placement gap
+GARMENT-03,Black Pant,mens_trousers,waist,47.0,47.1,+0.1,+0.2,,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-03,Black Pant,mens_trousers,rise,30.0,28.4,-1.6,-5.3,,scored,Notebook ground truth (waist-to-crotch)
+GARMENT-03,Black Pant,mens_trousers,hip,52.0,49.0,-3.0,-5.8,,scored,Notebook ground truth
+GARMENT-03,Black Pant,mens_trousers,inseam,79.0,73.3,-5.7,-7.2,,scored,Notebook ground truth (crotch-to-hem)
+GARMENT-04,Line Jeans,mens_trousers,waist,46.0,44.6,-1.4,-3.0,,scored,Notebook ground truth; app from KNOWN_CARD_BOUNDS + hardcoded landmarks
+GARMENT-04,Line Jeans,mens_trousers,rise,32.0,27.0,-5.0,-15.6,,scored,Notebook ground truth (waist-to-crotch)
+GARMENT-04,Line Jeans,mens_trousers,hip,52.0,48.6,-3.4,-6.5,,scored,Notebook ground truth
+GARMENT-04,Line Jeans,mens_trousers,inseam,76.0,75.3,-0.7,-0.9,,scored,Notebook ground truth (crotch-to-hem)
+GARMENT-05,Black Trouser (Shorts),mens_shorts,waist,36.0,34.8,-1.2,-3.3,,scored,Notebook ground truth; black trouser.jpg (mens_shorts)
+GARMENT-05,Black Trouser (Shorts),mens_shorts,rise,38.0,36.2,-1.8,-4.7,,scored,Notebook ground truth (waist-to-crotch)
+GARMENT-05,Black Trouser (Shorts),mens_shorts,inseam,17.0,8.2,-8.8,-51.8,,pending definition,Excluded from stats (crotch-to-bottom 17 vs app inseam 8.2)
+GARMENT-05,Black Trouser (Shorts),mens_shorts,bottom_opening,34.0,32.3,-1.7,-5.0,,scored,Notebook ground truth (hem opening)
+GARMENT-06,White Print Tee,mens_tshirt,shoulder,55.0,48.4,-6.6,-12.0,51.1,scored,Notebook ground truth; scale/card box sensitivity
+GARMENT-06,White Print Tee,mens_tshirt,chest,54.5,49.2,-5.3,-9.7,51.9,scored,Notebook ground truth; scale/card box sensitivity
+GARMENT-06,White Print Tee,mens_tshirt,waist,54.5,49.2,-5.3,-9.7,51.9,pending definition,Excluded from stats (waist vs bottom hem pending)
+GARMENT-06,White Print Tee,mens_tshirt,length,74.0,65.9,-8.1,-10.9,69.5,scored,Notebook ground truth; scale/card box sensitivity
+GARMENT-07,Grey Tee 113247,mens_tshirt,chest,,,,,,"no tape data",No physical tape measurement recorded
+GARMENT-07,Grey Tee 113247,mens_tshirt,length,,,,,,"no tape data",No physical tape measurement recorded
+GARMENT-08,Grey Raglan 113307,mens_tshirt,chest,,,,,,"no tape data",No physical tape measurement recorded
+GARMENT-08,Grey Raglan 113307,mens_tshirt,length,,,,,,"no tape data",No physical tape measurement recorded

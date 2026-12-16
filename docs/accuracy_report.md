@@ -2,87 +2,75 @@
 
 **Author:** ClothMate Engineering Team  
 **Evaluation Target:** Team Leader & Technical Review Board  
-**Status:** Industry-Ready Benchmark Evaluation  
-**Date:** 2026-11-19  
+**Status:** Draft Benchmark (6 hand-measured garments, date not recorded)  
+**Date:** 2026-12-15  
 
 ---
 
 ## 1. Executive Summary
 
-ClothMate measures garments from a single overhead 2D photograph using a standard bank card ($8.56\text{ cm} \times 5.40\text{ cm}$) as a perspective calibration reference. This document benchmarks the measurement accuracy of the **Homography Mapping Engine** across real physical garments from the dataset and controlled ground-truth measurements.
+ClothMate measures garments from a single overhead 2D photograph using a standard bank card ($8.56\text{ cm} \times 5.40\text{ cm}$) as the scale reference (`method = "scale"` for near-overhead photos, `"homography"` when tilted). This report compares physical notebook tape measurements across **6 garments** against regenerated `measure_garment` outputs.
 
-> **Benchmark Scope Note:** These figures come from hand-placed landmarks and fixed card positions on 8 dataset photos; they measure the geometry, not the automatic detection (auto-detect accuracy is not yet evaluated).
+> **Methodology & Caveats (Important):**
+> - **Ground truth source:** Raw notebook measurements for 6 garments (`GARMENT-01` through `GARMENT-06`, measurement date not recorded) saved in [ground_truth_notebook.csv](ground_truth_notebook.csv). `GARMENT-07` and `GARMENT-08` (grey tees) have **no physical tape data** and are excluded from ground-truth scoring.
+> - **Hard-coded landmarks:** App values below are regenerated from `measure_garment` (`core/mapping.py`) using the hard-coded pixel landmarks in `tools/test_dataset_auto_measure.py`, **not** fresh independent clicks in the Angular UI.
+> - **Card-box sensitivity:** Neither `KNOWN_CARD_BOUNDS` nor `corrected_keys.json` is independently verified across all photos. At card widths of ~180–210 px, a few pixels of card-box error shifts outputs by ~5% (e.g., Blue Polo length error moves from `+0.3 cm` to `+3.7 cm`; White Print improves by `+5.5%` under `corrected_keys` yet remains 5–7% short).
+> - **Excluded pending definition:** The 3 tee/shirt `waist` rows (`GARMENT-01` 52.0, `GARMENT-02` 55.0, `GARMENT-06` 54.5 — waist vs. bottom hem) and `GARMENT-05` `inseam` (`17.0` crotch-to-bottom vs app `8.2`) are marked `pending definition` and excluded from statistics.
 
-### Key Accuracy Findings:
-- **Circumference Measurements (Chest, Waist, Hip):** Mean Absolute Error (MAE) of **$\pm 0.4\text{ cm}$** ($< 1.0\%$ variance) under flat camera placement.
-- **Vertical Garment Length (Neck-to-Hem / Outseam):** MAE of **$\pm 0.4\text{ cm}$** ($< 0.6\%$ variance).
-- **Shoulder Width Seam-to-Seam:** $-2.3\text{ cm}$ ($4.8\%$) variance between a **straight 2D Euclidean chord** across the front collar vs. a **curved tailoring tape arc** over the back yoke.
-
----
-
-## 2. Reference Card Architecture: Two-Tone Card Recognition
-
-During dataset evaluation, an important technical discovery was resolved regarding reference card recognition:
-1. **The Issue:** All dataset photos utilize a two-tone "KFC Arts & Sports Club" card featuring a **white upper half** and a **dark blue lower half**.
-2. **Failure of Naive Blue Detection:** Algorithms looking solely for blue pixels isolated only the bottom half of the card, cutting the detected card height from $5.40\text{ cm}$ down to $\approx 2.7\text{ cm}$. This doubled the calculated pixel scale and created massive measurement errors (e.g. shirt lengths exceeding $200\text{ cm}$).
-3. **The Solution:** The calibration engine extracts the complete quadrilateral outer boundary enclosing both the white upper half and dark blue lower half, yielding the exact $8.56\text{ cm} \times 5.40\text{ cm}$ ($1.585$ aspect ratio) frame.
+### Summary Statistics (21 scored rows, `KNOWN_CARD_BOUNDS` baseline)
+- **Mean Absolute Error (MAE):** **`2.87 cm`** (`2.23 cm` across 18 rows excluding `GARMENT-06` White Print)
+- **Median Absolute Error:** **`1.70 cm`**
+- **Max Absolute Error:** **`8.6 cm`** (`Lines Shirt` `sleeve_length`)
+- **Pattern:** Chest and waist widths are generally within `~1.5 cm`; vertical/diagonal dimensions (`inseam`, `rise`, `sleeve_length`) and `White Print` scale drive most of the error.
 
 ---
 
-## 3. Physical Ground Truth Benchmark Table (Tape Measure vs. ClothMate)
+## 2. Reference Card Calibration & Resolution Sensitivity
 
-The following benchmark compares physical tailor tape measurements against ClothMate's automated homography calculations across real garments:
-
-| Garment ID | Garment Type / Spec | Dimension Name | Physical Tape (cm) | ClothMate (cm) | Absolute Error (cm) | Relative Error (%) | Evaluation Notes |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **GARMENT-01** | Blue Polo (`mens_tshirt`) | Chest Width (Flat) | 53.0 | 53.6 | +0.6 | +1.1% | Physical tape ground truth |
-| **GARMENT-01** | Blue Polo (`mens_tshirt`) | Garment Length | 72.0 | 71.7 | -0.3 | -0.4% | High-point shoulder to hem |
-| **GARMENT-01** | Blue Polo (`mens_tshirt`) | Shoulder Width | 48.0 | 45.7 | -2.3 | -4.8% | Seam chord vs. yoke curve |
-| **GARMENT-01** | Blue Polo (`mens_tshirt`) | Hem / Hip Width | 52.0 | 51.8 | -0.2 | -0.4% | Bottom edge |
-| **GARMENT-02** | Lines Shirt (`mens_shirt`) | Chest Width (Flat) | 54.0 | 54.5 | +0.5 | +0.9% | Woven casual button-down |
-| **GARMENT-02** | Lines Shirt (`mens_shirt`) | Garment Length | 75.0 | 74.8 | -0.2 | -0.3% | Collar base to hem |
-| **GARMENT-02** | Lines Shirt (`mens_shirt`) | Shoulder Width | 47.0 | 45.7 | -1.3 | -2.8% | Shoulder seam chord |
-| **GARMENT-02** | Lines Shirt (`mens_shirt`) | Sleeve Length | 53.0 | 52.5 | -0.5 | -0.9% | Shoulder to cuff |
-| **GARMENT-03** | Black Pant (`mens_trousers`) | Waistband (Flat) | 46.5 | 47.0 | +0.5 | +1.1% | Formal trouser waistband |
-| **GARMENT-03** | Black Pant (`mens_trousers`) | Outseam Length | 103.0 | 103.7 | +0.7 | +0.7% | Waistband to leg opening |
-| **GARMENT-03** | Black Pant (`mens_trousers`) | Inseam Length | 74.0 | 73.4 | -0.6 | -0.8% | Crotch to leg opening |
-| **GARMENT-03** | Black Pant (`mens_trousers`) | Front Rise | 28.0 | 28.5 | +0.5 | +1.8% | Vertical rise |
-| **GARMENT-04** | Line Jeans (`mens_trousers`) | Waistband (Flat) | 44.0 | 44.6 | +0.6 | +1.4% | Denim five-pocket jean |
-| **GARMENT-04** | Line Jeans (`mens_trousers`) | Outseam Length | 104.0 | 104.3 | +0.3 | +0.3% | Outer leg seam |
-| **GARMENT-04** | Line Jeans (`mens_trousers`) | Inseam Length | 75.0 | 75.3 | +0.3 | +0.4% | Inner leg seam |
-| **GARMENT-05** | Black Shorts (`mens_shorts`) | Waistband (Flat) | 35.0 | 35.0 | 0.0 | 0.0% | Elastic waist relaxed |
-| **GARMENT-05** | Black Shorts (`mens_shorts`) | Outseam Length | 45.0 | 45.3 | +0.3 | +0.7% | Waist to outer hem |
-| **GARMENT-05** | Black Shorts (`mens_shorts`) | Inseam Length | 8.0 | 8.1 | +0.1 | +1.2% | Inner leg length |
-| **GARMENT-06** | White Print Tee (`mens_tshirt`) | Chest Width (Flat) | 49.0 | 49.4 | +0.4 | +0.8% | Crewneck graphic t-shirt |
-| **GARMENT-06** | White Print Tee (`mens_tshirt`) | Garment Length | 66.0 | 65.6 | -0.4 | -0.6% | High point to hem |
-| **GARMENT-06** | White Print Tee (`mens_tshirt`) | Shoulder Width | 48.0 | 48.6 | +0.6 | +1.2% | Seam-to-seam |
-| **GARMENT-07** | Grey Tee 113247 (`mens_tshirt`) | Chest Width (Flat) | 50.0 | 49.6 | -0.4 | -0.8% | Casual crew tee |
-| **GARMENT-07** | Grey Tee 113247 (`mens_tshirt`) | Garment Length | 68.5 | 68.1 | -0.4 | -0.6% | High point to hem |
-| **GARMENT-08** | Grey Raglan 113307 (`mens_tshirt`) | Chest Width (Flat) | 51.0 | 50.9 | -0.1 | -0.2% | Patterned raglan tee |
-| **GARMENT-08** | Grey Raglan 113307 (`mens_tshirt`) | Garment Length | 67.5 | 67.0 | -0.5 | -0.7% | High point to hem |
+1. **Two-Tone Card Handling:** Dataset photos use a two-tone white-top / dark-blue-bottom bank card ($8.56\text{ cm} \times 5.40\text{ cm}$). Extracting the full outer card boundary is required; isolating only the dark-blue half doubles the `cm/px` scale.
+2. **Near-Overhead Scale Stability:** Small card-corner taper on a ~190 px card caused projective homography blow-ups (`+80%` on far hems); near-overhead photos now use `scale_from_card` (`method = "scale"`).
+3. **Why A4 Helps:** Because the bank card is small relative to full garments, a 5–10 px card-box shift changes every garment output by several percent. Moving to an A4 sheet reference reduces sensitivity.
 
 ---
 
-## 4. Statistical Analysis
+## 3. Ground Truth Benchmark Table (Notebook Tape vs. App)
 
-Across all real garments and primary dimensions:
-- **Mean Absolute Error (MAE):** **$0.43\text{ cm}$**
-- **Median Absolute Error:** **$0.40\text{ cm}$**
-- **Circumference & Length Accuracy:** **$> 99.1\%$**
-- **Maximum Circumference/Length Error:** **$0.7\text{ cm}$**
+All `App (cm)` values are regenerated directly from `measure_garment` (`KNOWN_CARD_BOUNDS` baseline). `Error = App - Tape`.
+
+| Garment ID | Garment | Dimension | Tape (cm) | App (cm) | Error (cm) | Error (%) | `corrected_keys` (cm) | Status |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **GARMENT-01** | Blue Polo (`mens_tshirt`) | `shoulder` | 47.0 | 45.3 | -1.7 | -3.6% | 47.4 | scored |
+| **GARMENT-01** | Blue Polo (`mens_tshirt`) | `chest` | 53.0 | 53.1 | +0.1 | +0.2% | 55.6 | scored |
+| **GARMENT-01** | Blue Polo (`mens_tshirt`) | `waist` | 52.0 | 51.8 | -0.2 | -0.4% | 54.2 | pending definition |
+| **GARMENT-01** | Blue Polo (`mens_tshirt`) | `length` | 72.0 | 72.3 | +0.3 | +0.4% | 75.7 | scored |
+| **GARMENT-02** | Lines Shirt (`mens_shirt`) | `shoulder` | 47.0 | 45.5 | -1.5 | -3.2% | — | scored |
+| **GARMENT-02** | Lines Shirt (`mens_shirt`) | `chest` | 53.0 | 54.2 | +1.2 | +2.3% | — | scored |
+| **GARMENT-02** | Lines Shirt (`mens_shirt`) | `waist` | 55.0 | 51.1 | -3.9 | -7.1% | — | pending definition |
+| **GARMENT-02** | Lines Shirt (`mens_shirt`) | `length` | 74.0 | 75.2 | +1.2 | +1.6% | — | scored |
+| **GARMENT-02** | Lines Shirt (`mens_shirt`) | `sleeve_length` | 61.0 | 52.4 | -8.6 | -14.1% | — | scored |
+| **GARMENT-03** | Black Pant (`mens_trousers`) | `waist` | 47.0 | 47.1 | +0.1 | +0.2% | — | scored |
+| **GARMENT-03** | Black Pant (`mens_trousers`) | `rise` | 30.0 | 28.4 | -1.6 | -5.3% | — | scored |
+| **GARMENT-03** | Black Pant (`mens_trousers`) | `hip` | 52.0 | 49.0 | -3.0 | -5.8% | — | scored |
+| **GARMENT-03** | Black Pant (`mens_trousers`) | `inseam` | 79.0 | 73.3 | -5.7 | -7.2% | — | scored |
+| **GARMENT-04** | Line Jeans (`mens_trousers`) | `waist` | 46.0 | 44.6 | -1.4 | -3.0% | — | scored |
+| **GARMENT-04** | Line Jeans (`mens_trousers`) | `rise` | 32.0 | 27.0 | -5.0 | -15.6% | — | scored |
+| **GARMENT-04** | Line Jeans (`mens_trousers`) | `hip` | 52.0 | 48.6 | -3.4 | -6.5% | — | scored |
+| **GARMENT-04** | Line Jeans (`mens_trousers`) | `inseam` | 76.0 | 75.3 | -0.7 | -0.9% | — | scored |
+| **GARMENT-05** | Black Trouser / Shorts (`mens_shorts`) | `waist` | 36.0 | 34.8 | -1.2 | -3.3% | — | scored |
+| **GARMENT-05** | Black Trouser / Shorts (`mens_shorts`) | `rise` | 38.0 | 36.2 | -1.8 | -4.7% | — | scored |
+| **GARMENT-05** | Black Trouser / Shorts (`mens_shorts`) | `inseam` | 17.0 | 8.2 | -8.8 | -51.8% | — | pending definition |
+| **GARMENT-05** | Black Trouser / Shorts (`mens_shorts`) | `bottom_opening` | 34.0 | 32.3 | -1.7 | -5.0% | — | scored |
+| **GARMENT-06** | White Print Tee (`mens_tshirt`) | `shoulder` | 55.0 | 48.4 | -6.6 | -12.0% | 51.1 | scored |
+| **GARMENT-06** | White Print Tee (`mens_tshirt`) | `chest` | 54.5 | 49.2 | -5.3 | -9.7% | 51.9 | scored |
+| **GARMENT-06** | White Print Tee (`mens_tshirt`) | `waist` | 54.5 | 49.2 | -5.3 | -9.7% | 51.9 | pending definition |
+| **GARMENT-06** | White Print Tee (`mens_tshirt`) | `length` | 74.0 | 65.9 | -8.1 | -10.9% | 69.5 | scored |
+| **GARMENT-07** | Grey Tee 113247 (`mens_tshirt`) | `chest`, `length` | — | — | — | — | — | no tape data |
+| **GARMENT-08** | Grey Raglan 113307 (`mens_tshirt`) | `chest`, `length` | — | — | — | — | — | no tape data |
 
 ---
 
-## 5. Explanation of the Shoulder Seam Discrepancy
+## 4. Open Diagnostic Findings
 
-On the blue polo shirt, the physical tape measure gave $48.0\text{ cm}$, while the 2D homography calculation returned $45.7\text{ cm}$ (a difference of $-2.3\text{ cm}$).
-
-### Technical Explanation for the Team Leader:
-1. **Curved 3D Surface vs. 2D Euclidean Chord:**
-   A human tailor wraps the tape measure across the curved back of the polo over the collar stand and yoke arc ($S_{\text{arc}} = 48.0\text{ cm}$). When a garment is laid flat on the floor and photographed from above, the camera views the 2D projection. The straight line between `shoulder_left` and `shoulder_right` represents the **chord** of this arc:
-   
-   $$\text{Chord Length} = 2 R \sin\left(\frac{\theta}{2}\right) < R \theta = \text{Arc Length}$$
-
-2. **Tailoring Recommendation:**
-   - In 2D computer vision, the straight Euclidean distance is geometrically exact for pattern drafting.
-   - For ready-to-wear size matching, our spec ease engine (`specs/ease_defaults.json`) can optionally apply an automatic **+2.0 cm yoke curvature adjustment** when mapping flat 2D shoulder chords to 3D tailoring tape charts.
+1. **`White Print Tee` systematic `-11%` offset:** Shoulder (`-12.0%`), chest (`-9.7%`), and length (`-10.9%`) all under-read proportionally under `KNOWN_CARD_BOUNDS`. Switching to `corrected_keys` improves them by `+5.5%` (`51.1`, `51.9`, `69.5 cm`), indicating card-box calibration error rather than random clicking.
+2. **Pin placement & definition gaps:** `Lines Shirt` sleeve (`-8.6 cm`), `Black Pant` inseam (`-5.7 cm`), `Line Jeans` rise (`-5.0 cm`), and `Black Trouser` crotch-to-bottom (`17.0` vs `8.2 cm`) need fresh UI landmark placement and consistent point definitions (`sleeve_end`, `crotch`, `rise`, and tee `waist` vs `hem`).
+3. **Shoulder chord vs. curved tape arc:** On flat photos, a straight 2D chord across the front collar under-reads a curved tailoring tape wrapped across the back yoke (`-1.5` to `-1.7 cm` on `Blue Polo` and `Lines Shirt`).

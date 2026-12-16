@@ -31,7 +31,7 @@ _Rewrite this ENTIRE file at the end of every session._
 - **4-tier Docker Compose status:** `clothmate-web` (`4200`), `clothmate-backend` (`8080`), `clothmate-fastapi` (`8000`), and `clothmate-db` (`5432`, `healthy`) are `Up`.
 
 ## Half-finished / open items
-- **User confirmation needed:** Resolve `docs/leader_update.md` ("validated on one garment") vs `docs/accuracy_report.md` (8 garments) — confirm whether garments 02–08 were physically tape-measured.
+- **Accuracy docs aligned (pending 4 convention clarifications):** Saved raw notebook tape readings for 6 garments (date not recorded; `GARMENT-07/08` have no tape data) in `docs/ground_truth_notebook.csv`, regenerated `docs/accuracy_benchmark.csv` (`21` scored rows: MAE `2.87 cm`, median `1.70 cm`, max `8.6 cm`), and aligned `docs/accuracy_report.md` and `docs/leader_update.md`. Still pending user answers: tee/shirt `waist` vs hem, trouser `inseam` (`17.0` vs `8.2`), `rise` definition, and length/shoulder/inseam conventions.
 - **GrabCut fallback/hybrid (`tools/segment_garment.py`):** `IMG_20261016_113307.jpg` and `white print.jpg` show where colour-weighted GrabCut leaks or notches dark ink; user-drawn box hint or full-brightness hybrid when chroma variance is low is the next fallback.
 - **`F2` (`tools/card_detect_prototype.py`):** 4 non-t-shirt photos (`lines shirt`, `black pant`, `line jeans`, `black trouser`) have no verified key in `corrected_keys.json`; browser vs server upload awaits team leader sign-off.
 - **`F3` remainder:** Per-measurement confidence (if needed beyond overall confidence). Next roadmap items: **`F4`** (body summary + seller size-chart matching) and **`C1`** (`POST /v1/chat`).

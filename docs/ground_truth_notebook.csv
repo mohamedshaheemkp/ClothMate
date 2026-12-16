@@ -1,0 +1,26 @@
+garment_id,garment_name,photo_file,spec,notebook_dimension,spec_dimension,tape_cm,status,notes
+GARMENT-01,Blue Polo,blue polo.jpg,mens_tshirt,shoulder,shoulder,47.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-01,Blue Polo,blue polo.jpg,mens_tshirt,chest,chest,53.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-01,Blue Polo,blue polo.jpg,mens_tshirt,waist,waist,52.0,pending definition,Waist vs bottom hem definition pending
+GARMENT-01,Blue Polo,blue polo.jpg,mens_tshirt,length,length,72.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-02,Lines Shirt,lines shirt.jpg,mens_shirt,shoulder,shoulder,47.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-02,Lines Shirt,lines shirt.jpg,mens_shirt,chest,chest,53.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-02,Lines Shirt,lines shirt.jpg,mens_shirt,waist,waist,55.0,pending definition,Waist vs bottom hem definition pending
+GARMENT-02,Lines Shirt,lines shirt.jpg,mens_shirt,length,length,74.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-02,Lines Shirt,lines shirt.jpg,mens_shirt,sleeve,sleeve_length,61.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-03,Black Pant,black pant.jpg,mens_trousers,waist,waist,47.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-03,Black Pant,black pant.jpg,mens_trousers,waist-to-crotch,rise,30.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-03,Black Pant,black pant.jpg,mens_trousers,hip,hip,52.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-03,Black Pant,black pant.jpg,mens_trousers,crotch-to-hem,inseam,79.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-04,Line Jeans,line jeans.jpg,mens_trousers,waist,waist,46.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-04,Line Jeans,line jeans.jpg,mens_trousers,waist-to-crotch,rise,32.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-04,Line Jeans,line jeans.jpg,mens_trousers,hip,hip,52.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-04,Line Jeans,line jeans.jpg,mens_trousers,crotch-to-hem,inseam,76.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-05,Black Trouser (Shorts),black trouser.jpg,mens_shorts,waist,waist,36.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-05,Black Trouser (Shorts),black trouser.jpg,mens_shorts,waist-to-crotch,rise,38.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-05,Black Trouser (Shorts),black trouser.jpg,mens_shorts,crotch-to-bottom,inseam,17.0,pending definition,Crotch-to-thigh vs crotch-to-bottom definition pending
+GARMENT-05,Black Trouser (Shorts),black trouser.jpg,mens_shorts,hem,bottom_opening,34.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-06,White Print Tee,white print.jpg,mens_tshirt,shoulder,shoulder,55.0,scored,Hand-measured in notebook (date not recorded)
+GARMENT-06,White Print Tee,white print.jpg,mens_tshirt,chest,chest,54.5,scored,Hand-measured in notebook (date not recorded)
+GARMENT-06,White Print Tee,white print.jpg,mens_tshirt,waist,waist,54.5,pending definition,Waist vs bottom hem definition pending
+GARMENT-06,White Print Tee,white print.jpg,mens_tshirt,length,length,74.0,scored,Hand-measured in notebook (date not recorded)
