@@ -26,7 +26,7 @@ _Rewrite this ENTIRE file at the end of every session._
 5. **Switched to professional delivery mode (`45c3ff1`):** Updated `AGENTS.md`, `GEMINI.md`, `.agent/workflows/end-session.md`, `docs/CLAUDE_STARTER.md`, `docs/DECISIONS.md`; kept `docs/LEARNING_LOG.md` as archive.
 
 ## Verified test & live results (2026-12-14)
-- **Standard Docker `pytest` (`clothmate-fastapi:latest`):** `68 passed, 1 skipped, 1 warning in 1.30s`.
+- **Standard Docker `pytest` (`clothmate-fastapi:latest`):** `68 passed, 1 skipped, 1 warning in 1.30s` (up from `52 passed` on `main` `6c17534`: `+7` in `tests/test_mapping.py` for `F1`/scale/confidence, `+7` in `tests/test_sizing.py`, `+1` in `tests/test_api_measure.py`, `+1` in `tests/test_landmarks.py`; the `1 skipped` is `tests/test_card_detect.py` via `pytest.importorskip("cv2")` since OpenCV is excluded from the API container).
 - **OpenCV tests (`clothmate-garmentiq-trial:latest`):** `5 passed in 0.65s` (`tests/test_card_detect.py`).
 - **4-tier Docker Compose status:** `clothmate-web` (`4200`), `clothmate-backend` (`8080`), `clothmate-fastapi` (`8000`), and `clothmate-db` (`5432`, `healthy`) are `Up`.
 
